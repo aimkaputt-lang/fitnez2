@@ -247,7 +247,7 @@ function filterExercises(q, cat) {
     return words.every(w => a.includes(normalize(w)) || b.includes(plain(w)));
   });
 }
-const chipBar = cat => `<div class="chips">${["", ...CATEGORIES].map(c => `<button class="chip" data-act="cat" data-v="${c}" aria-pressed="${c === cat}">${c || "Alle"}</button>`).join("")}</div>`;
+const catSelect = cat => `<select class="field cat-select" data-cat aria-label="Kategorie auswählen"><option value="">Alle Kategorien</option>${CATEGORIES.map(c => `<option ${c === cat ? "selected" : ""}>${c}</option>`).join("")}</select>`;
 function exerciseList(q, cat, picked) {
   const found = filterExercises(q, cat);
   if (!found.length) return `<p>Keine Übung gefunden.</p><button class="btn" data-act="new-ex">Eigene Übung anlegen</button>`;
@@ -261,7 +261,7 @@ function exerciseList(q, cat, picked) {
 }
 function viewExercises() {
   return head("Übungen", `<button class="btn" data-act="new-ex">Eigene anlegen</button>`)
-    + `<div class="search"><input class="field" type="search" data-search value="${esc(listQuery)}" placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off"><div id="chips">${chipBar(listCat)}</div></div><div id="results">${exerciseList(listQuery, listCat)}</div>`;
+    + `<div class="search"><input class="field" type="search" data-search value="${esc(listQuery)}" placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${catSelect(listCat)}</div><div id="results">${exerciseList(listQuery, listCat)}</div>`;
 }
 function viewExercise(id) {
   const hist = historyOf(id), named = db.sessions.flatMap(s => s.items).find(i => i.ex === id);
@@ -295,16 +295,13 @@ let picker = null;
 function openPicker() {
   picker = { q: "", cat: "", picked: [] };
   dialog.innerHTML = `<div class="dlg-head"><div class="row"><h2 class="grow" style="margin:0">Übungen hinzufügen</h2><button class="icon" data-act="close" aria-label="Schließen">✕</button></div>
-    <input class="field" type="search" data-picker-search placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off"><div id="pchips"></div></div>
+    <input class="field" type="search" data-picker-search placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${catSelect("")}</div>
     <div class="dlg-body" id="presults"></div><div class="dlg-foot row"><button class="btn" data-act="new-ex">Eigene</button><button class="btn main grow" data-act="add-picked"></button></div>`;
   updatePicker();
   if (!dialog.open) dialog.showModal();
 }
 function updatePicker(keepList) {
   if (!keepList) $("#presults").innerHTML = exerciseList(picker.q, picker.cat, picker.picked);
-  const bar = $("#pchips .chips"), x = bar?.scrollLeft || 0;
-  $("#pchips").innerHTML = chipBar(picker.cat);
-  $("#pchips .chips").scrollLeft = x;
   const b = $("[data-act=add-picked]"), n = picker.picked.length;
   b.disabled = !n;
   b.textContent = n ? `${n} ${n === 1 ? "Übung" : "Übungen"} hinzufügen` : "Übungen antippen";
@@ -426,13 +423,6 @@ const actions = {
     if (!confirm("Eigene Übung löschen?")) return;
     db.custom = db.custom.filter(c => c.id !== id); save(); go("#/exercises");
   },
-  cat(b) {
-    if (picker) { picker.cat = b.dataset.v; updatePicker(); $("#presults").scrollTop = 0; return; }
-    listCat = b.dataset.v;
-    const x = $("#chips .chips").scrollLeft;
-    $("#chips").innerHTML = chipBar(listCat); $("#chips .chips").scrollLeft = x;
-    $("#results").innerHTML = exerciseList(listQuery, listCat); scrollTo(0, 0);
-  },
   range(b) { range = +b.dataset.v; render(); },
   async export() {
     const now = Date.now(), d = new Date(now), pad = n => String(n).padStart(2, "0");
@@ -500,7 +490,10 @@ document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planField" in d) el.value = inputNum(target().items[+d.i][d.planField]);
-  else if ("progress" in d) { chosenExercise = el.value; render(); }
+  else if ("cat" in d) {
+    if (picker) { picker.cat = el.value; updatePicker(); $("#presults").scrollTop = 0; }
+    else { listCat = el.value; $("#results").innerHTML = exerciseList(listQuery, listCat); scrollTo(0, 0); }
+  } else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("date" in d) {
     const s = target(), t = new Date(el.value).getTime();
     if (!Number.isFinite(t) || t > Date.now()) { toast("Bitte ein Datum wählen, das nicht in der Zukunft liegt."); return render(); }
