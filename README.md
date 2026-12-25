@@ -1,1 +1,27 @@
-# fitnez2
+# Fitnez
+
+Workout-App für iPhone, iPad und Android. Läuft im Browser, lässt sich zum Home-Bildschirm hinzufügen und funktioniert danach auch offline.
+
+- **Workouts:** Vorlagen mit Übungen erstellen, starten, Gewicht und Wiederholungen eintragen
+- **Statistik:** letzte Workouts, bewegtes Gewicht, Fortschritt pro Übung
+- **Übungen:** nach Kategorien sortiert, mit Suche, eigene Übungen möglich
+
+## Auf GitHub Pages veröffentlichen
+
+1. Im Repository **Settings > Pages** öffnen.
+2. Bei **Source** „Deploy from a branch“ wählen, dann den Branch `main` und den Ordner `/ (root)`. Speichern.
+3. Nach etwa einer Minute läuft die App unter https://aimkaputt-lang.github.io/fitnez2/
+
+## Auf iPhone oder iPad installieren
+
+1. Die Adresse in Safari öffnen.
+2. **Teilen > Zum Home-Bildschirm** wählen.
+3. Erst danach Workouts eintragen: Safari und die installierte App speichern ihre Daten getrennt.
+
+## Daten
+
+Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt keinen automatischen Abgleich zwischen iPhone und iPad. Unter **Daten** lässt sich eine Sicherung speichern und auf einem anderen Gerät einlesen. Wird die App vom Home-Bildschirm gelöscht, sind auch ihre Daten weg.
+
+## Lokal starten
+
+`python3 -m http.server` im Projektordner, dann http://localhost:8000 öffnen.
