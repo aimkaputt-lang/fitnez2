@@ -134,8 +134,59 @@ function progressChart(id) {
   return `<h3>${m.title} (${m.unit})</h3>${points.length ? chart(points, m.unit, "line") : `<p class="muted">Noch keine Einträge.</p>`}`;
 }
 
+/* ---------- Körperbilder ---------- */
+const MUSCLES = {
+  front: {
+    neck: "M102 58L108 60C112 70 124 74 134 77C124 80 112 78 102 80Z",
+    chest: "M102 84C112 79 128 79 137 87C141 99 136 112 124 116C114 118 105 114 102 109Z",
+    shoulders: "M140 79C153 80 161 91 160 106C153 107 146 102 142 95C139 90 138 84 140 79Z",
+    biceps: "M144 105C150 109 156 110 161 110C165 122 167 133 165 142C160 146 155 144 152 139C147 128 144 117 144 105Z",
+    forearms: "M155 149C160 146 166 146 168 150C174 164 176 178 176 194L168 197C161 182 156 166 155 149Z",
+    abs: "M102 121H115Q117 121 117 123V133Q117 135 115 135H102ZM102 138H115Q117 138 117 140V150Q117 152 115 152H102ZM102 155H115Q117 155 117 157V167Q117 169 115 169H102ZM102 172H117C117 188 111 202 102 212ZM120 120C127 119 133 117 135 115C134 134 126 150 126 170C127 182 130 192 132 202L114 209C119 198 120 186 120 172Z",
+    quads: "M104 226C112 220 126 214 135 213C140 236 138 262 130 288C122 294 114 294 110 288C105 268 103 246 104 226Z",
+    calves: "M111 302C117 298 126 298 132 302C136 318 132 342 126 366H117C111 344 108 322 111 302Z"
+  },
+  back: {
+    traps: "M102 58L108 60C112 70 124 74 136 78C124 92 112 104 102 130Z",
+    lats: "M139 97C139 118 134 140 126 158C118 164 109 169 102 172V139C110 116 124 100 139 97Z",
+    lower: "M102 176C110 173 119 168 126 163C126 174 129 184 132 195C120 194 110 196 102 201Z",
+    shoulders: "M140 79C153 80 161 91 160 106C153 107 146 102 142 95C139 90 138 84 140 79Z",
+    triceps: "M144 105C150 109 156 110 161 110C165 122 167 133 165 142C160 146 155 144 152 139C147 128 144 117 144 105Z",
+    forearms: "M155 149C160 146 166 146 168 150C174 164 176 178 176 194L168 197C161 182 156 166 155 149Z",
+    glutes: "M102 206C114 198 128 197 135 207C140 224 134 238 120 241C110 242 103 237 102 231Z",
+    hams: "M104 245C114 248 127 246 137 236C139 256 136 274 130 290C122 294 114 294 110 290C105 272 104 258 104 245Z",
+    calves: "M111 301C118 305 126 304 132 298C137 316 134 332 126 348C120 352 116 350 114 344C109 328 108 314 111 301Z"
+  }
+};
+const SILHOUETTE = "M100 44H109L110 61C116 70 130 73 142 76C156 78 163 90 163 105C167 120 170 132 170 146C176 160 179 178 179 196C183 204 183 216 178 223C171 225 166 214 166 204L165 198C159 182 153 166 152 150C147 138 143 124 140 112C138 134 129 152 129 170C129 185 135 195 138 210C143 234 142 262 134 292C139 312 136 340 129 370L131 383C138 389 136 394 128 394H114C112 388 114 380 114 370C107 345 105 320 108 296C103 270 101 245 100 224Z";
+const PICTURES = {
+  "Rücken": ["back", ["traps", "lats", "lower"], "4 6 192 192"],
+  "Brust": ["front", ["chest"], "4 6 192 192"],
+  "Schultern": ["front", ["shoulders"], "4 6 192 192"],
+  "Bizeps": ["front", ["biceps"], "4 34 192 192"],
+  "Trizeps": ["back", ["triceps"], "4 34 192 192"],
+  "Unterarme": ["front", ["forearms"], "4 44 192 192"],
+  "Bauch": ["front", ["abs"], "4 44 192 192"],
+  "Beine": ["front", ["quads", "calves"], "0 200 200 200"],
+  "Po": ["back", ["glutes"], "4 130 192 192"],
+  "Ganzkörper": ["front", Object.keys(MUSCLES.front), "-104 -2 408 408"]
+};
+const DRAWINGS = {
+  add: `<path class="p-line" d="M100 62v76M62 100h76"/>`,
+  all: `<g transform="rotate(-40 100 100)"><rect class="p-body" x="60" y="93" width="80" height="14" rx="4"/><path class="p-on" d="M46 58h14q5 0 5 5v74q0 5-5 5H46q-5 0-5-5V63q0-5 5-5zM140 58h14q5 0 5 5v74q0 5-5 5h-14q-5 0-5-5V63q0-5 5-5z"/><path class="p-body" d="M27 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5zM167 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5z"/></g>`,
+  "Cardio": `<path class="p-on" d="M100 168C62 140 32 114 32 80C32 56 50 40 70 40C83 40 94 47 100 58C106 47 117 40 130 40C150 40 168 56 168 80C168 114 138 140 100 168Z"/><path class="p-pulse" d="M20 100H70L82 76L100 128L114 92L120 100H180"/>`,
+  "Dehnen": `<g class="p-limb"><path d="M52 146L64 92"/><path class="p-limb-on" d="M56 148H160"/><path d="M160 148V128"/><path class="p-arm" d="M66 94L108 116L150 128"/></g><circle class="p-body" cx="82" cy="62" r="17"/>`
+};
+function picture(name) {
+  if (DRAWINGS[name]) return `<svg class="pic" viewBox="0 0 200 200" aria-hidden="true">${DRAWINGS[name]}</svg>`;
+  const [side, on, box] = PICTURES[name];
+  const half = `<path class="p-body" d="${SILHOUETTE}"/>` + Object.entries(MUSCLES[side]).map(([k, d]) => `<path class="${on.includes(k) ? "p-on" : "p-muscle"}" d="${d}"/>`).join("");
+  return `<svg class="pic" viewBox="${box}" aria-hidden="true"><ellipse class="p-body" cx="100" cy="30" rx="16" ry="21"/><g>${half}</g><g transform="matrix(-1 0 0 1 200 0)">${half}</g></svg>`;
+}
+
 /* ---------- Ansichten ---------- */
-let range = 30, chosenExercise = "", listQuery = "", listCat = "";
+let range = 30, chosenExercise = "", listQuery = "", listCat = "", listHash = "#/exercises";
+const TILE_ORDER = ["Rücken", "Brust", ...CATEGORIES.filter(c => c !== "Rücken" && c !== "Brust")];
 const route = () => { const [, view = "training", id = ""] = location.hash.split("/"); return { view: view || "training", id: safeDecode(id) }; };
 function safeDecode(s) { try { return decodeURIComponent(s); } catch { return ""; } }
 const link = (view, id) => `#/${view}/${encodeURIComponent(id)}`;
@@ -259,16 +310,28 @@ function exerciseList(q, cat, picked) {
     }).join("")}</ul>` : "";
   }).join("");
 }
-function viewExercises() {
-  return head("Übungen", `<button class="btn" data-act="new-ex">Eigene anlegen</button>`)
-    + `<div class="search"><input class="field" type="search" data-search value="${esc(listQuery)}" placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${catSelect(listCat)}</div><div id="results">${exerciseList(listQuery, listCat)}</div>`;
+const categoryTiles = () => `<div class="cats">
+  <button class="cat-tile" data-act="new-ex">${picture("add")}<span>Eigene Übung</span></button>
+  <a class="cat-tile" href="${link("category", "alle")}">${picture("all")}<span>Alle Übungen</span></a>
+  ${TILE_ORDER.map(c => `<a class="cat-tile" href="${link("category", c)}">${picture(c)}<span>${c}</span></a>`).join("")}</div>`;
+const listResults = () => route().view === "category" || listQuery.trim() ? exerciseList(listQuery, listCat) : categoryTiles();
+function openList(hash, cat) {
+  if (listHash !== hash) listQuery = "";
+  listHash = hash; listCat = cat;
+  return `<div class="search"><input class="field" type="search" data-search value="${esc(listQuery)}" placeholder="${cat ? `In ${cat} suchen` : "Name, Muskel oder Gerät suchen"}" aria-label="Übungen suchen" autocomplete="off"></div><div id="results">${listResults()}</div>`;
+}
+const viewExercises = () => head("Übungen") + openList("#/exercises", "");
+function viewCategory(id) {
+  if (id !== "alle" && !CATEGORIES.includes(id)) return notFound();
+  const cat = id === "alle" ? "" : id;
+  return back("#/exercises", "Übungen") + head(cat || "Alle Übungen", `<button class="btn" data-act="new-ex">Eigene anlegen</button>`) + openList(link("category", id), cat);
 }
 function viewExercise(id) {
   const hist = historyOf(id), named = db.sessions.flatMap(s => s.items).find(i => i.ex === id);
   const ex = exercise(id, named?.name);
   if (ex.missing && !named) return notFound();
   const m = metric(id, hist), best = hist.flatMap(h => h.sets).reduce((a, b) => !a || (b[m.key] || 0) > (a[m.key] || 0) || (b[m.key] === a[m.key] && b.r > a.r) ? b : a, null);
-  return back("#/exercises", "Übungen") + `<header class="head"><div><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div></header>
+  return back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen")) + `<header class="head"><div><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div></header>
     ${best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section>` : ""}
     <section class="card actions">${progressChart(id)}</section>
     ${hist.length ? `<h2>Verlauf</h2><ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : ""}
@@ -283,10 +346,10 @@ const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag exist
 
 function render() {
   const { view, id } = route();
-  const views = { training: viewTraining, plan: viewPlan, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, exercise: viewExercise, data: viewData };
+  const views = { training: viewTraining, plan: viewPlan, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
-  const tab = { stats: "stats", session: "stats", exercises: "exercises", exercise: "exercises" }[view] || "training";
+  const tab = { stats: "stats", session: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#/" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
 
@@ -421,7 +484,7 @@ const actions = {
     if (db.plans.some(p => p.items.some(i => i.ex === id)) || db.active?.items.some(i => i.ex === id) || db.sessions.some(s => s.items.some(i => i.ex === id)))
       return toast("Diese Übung wird in Workouts verwendet und kann nicht gelöscht werden.");
     if (!confirm("Eigene Übung löschen?")) return;
-    db.custom = db.custom.filter(c => c.id !== id); save(); go("#/exercises");
+    db.custom = db.custom.filter(c => c.id !== id); save(); go(listHash);
   },
   range(b) { range = +b.dataset.v; render(); },
   async export() {
@@ -468,7 +531,7 @@ document.addEventListener("click", e => {
 });
 document.addEventListener("input", e => {
   const el = e.target, d = el.dataset;
-  if ("search" in d) { listQuery = el.value; $("#results").innerHTML = exerciseList(listQuery, listCat); }
+  if ("search" in d) { listQuery = el.value; $("#results").innerHTML = listResults(); }
   else if ("pickerSearch" in d) { picker.q = el.value; updatePicker(); }
   else if ("planName" in d) { const p = target(); p.name = el.value; changed(p, false); }
   else if ("planField" in d) {
@@ -491,8 +554,7 @@ document.addEventListener("change", e => {
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planField" in d) el.value = inputNum(target().items[+d.i][d.planField]);
   else if ("cat" in d) {
-    if (picker) { picker.cat = el.value; updatePicker(); $("#presults").scrollTop = 0; }
-    else { listCat = el.value; $("#results").innerHTML = exerciseList(listQuery, listCat); scrollTo(0, 0); }
+    picker.cat = el.value; updatePicker(); $("#presults").scrollTop = 0;
   } else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("date" in d) {
     const s = target(), t = new Date(el.value).getTime();

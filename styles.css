@@ -2,13 +2,13 @@
   color-scheme: light dark;
   --bg: #f5f4f1; --card: #ffffff; --soft: #eceae5; --line: #dedbd4;
   --ink: #1b1b1d; --muted: #676460;
-  --accent: #c2410c; --on-accent: #ffffff; --tint: #fbe9e0; --danger: #b3261e; --chart: #c2410c;
+  --accent: #c2410c; --on-accent: #ffffff; --tint: #fbe9e0; --danger: #b3261e; --chart: #c2410c; --body: #d3cfc7; --muscle: #c3beb5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #141416; --card: #1f1f22; --soft: #2b2b2f; --line: #37373c;
     --ink: #f3f2ef; --muted: #a9a7a2;
-    --accent: #f97a3d; --on-accent: #1a0d05; --tint: #3a2419; --danger: #ff8a80; --chart: #e5622a;
+    --accent: #f97a3d; --on-accent: #1a0d05; --tint: #3a2419; --danger: #ff8a80; --chart: #e5622a; --body: #4a4a50; --muscle: #5a5a61;
   }
 }
 * { box-sizing: border-box; }
@@ -78,6 +78,18 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .mark { color: var(--accent); font-weight: 700; font-size: 20px; }
 .cat { margin: 20px 0 8px; }
 
+.cats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+.cat-tile { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 14px 10px 12px; min-width: 0; border: 1px solid var(--line); border-radius: 20px; background: var(--card); color: var(--ink); font-weight: 600; text-align: center; text-decoration: none; }
+.cat-tile:active { background: var(--tint); }
+.pic { width: 100%; max-width: 150px; aspect-ratio: 1; stroke: none; }
+.p-body { fill: var(--body); }
+.p-muscle { fill: var(--muscle); }
+.p-on { fill: var(--chart); }
+.p-line { stroke: var(--accent); stroke-width: 12; }
+.p-pulse { stroke: var(--card); stroke-width: 8; }
+.p-limb { stroke: var(--body); stroke-width: 24; }
+.p-limb .p-limb-on { stroke: var(--chart); }
+.p-limb .p-arm { stroke: var(--muscle); stroke-width: 13; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .tile strong { display: block; font-size: 27px; line-height: 1.2; letter-spacing: -.02em; }
 .chart { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; }
@@ -105,7 +117,7 @@ dialog::backdrop { background: #0009; }
   body { padding-left: calc(104px + env(safe-area-inset-left)); }
   main { padding: calc(28px + env(safe-area-inset-top)) 28px 60px; }
   .grid { grid-template-columns: 1fr 1fr; align-items: start; }
-  .tiles { grid-template-columns: repeat(4, 1fr); }
+  .tiles, .cats { grid-template-columns: repeat(4, 1fr); }
   dialog { height: min(820px, 92dvh); border-radius: 20px; }
   .dlg-head { padding-top: 16px; }
 }

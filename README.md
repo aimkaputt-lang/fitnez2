@@ -4,7 +4,7 @@ Workout-App für iPhone, iPad und Android. Läuft im Browser, lässt sich zum Ho
 
 - **Workouts:** Vorlagen mit Übungen erstellen, starten, Gewicht und Wiederholungen eintragen
 - **Statistik:** letzte Workouts, bewegtes Gewicht, Fortschritt pro Übung
-- **Übungen:** nach Kategorien sortiert, mit Suche, eigene Übungen möglich
+- **Übungen:** Kacheln mit Körperbild je Bereich, mit Suche, eigene Übungen möglich
 
 ## Auf GitHub Pages veröffentlichen
 
