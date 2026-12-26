@@ -7,7 +7,7 @@ const TYPES = {
   cardio: { label: "Strecke und Zeit", w: "km", r: "Min." }
 };
 const $ = s => document.querySelector(s);
-const main = $("#main"), dialog = $("#dialog"), tip = $("#tip");
+const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
@@ -21,13 +21,22 @@ const str = (v, max = 100) => typeof v === "string" ? v.slice(0, max) : "";
 const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
 const count = (v, fallback, max) => Math.min(max, Math.max(1, Math.round(num(v) || fallback)));
 
+// Früher stand in Vorlagen nur die Anzahl der Sätze und ein gemeinsames Ziel.
+function planSets(i) {
+  const sets = arr(i.sets).slice(0, 20).map(x => ({ w: num(x.w), r: num(x.r) }));
+  return sets.length ? sets : Array.from({ length: count(i.sets, 3, 20) }, () => ({ w: null, r: num(i.reps) }));
+}
 function cleanSession(s) {
   const start = num(s.start) || Date.now();
   return {
     id: str(s.id) || uid(), name: str(s.name) || "Workout", start, end: num(s.end), updated: num(s.updated) || start,
     items: arr(s.items).map(i => ({
-      ex: str(i.ex), name: str(i.name), target: num(i.target),
-      sets: arr(i.sets).map(x => ({ w: num(x.w), r: num(x.r), done: !!x.done }))
+      ex: str(i.ex), name: str(i.name),
+      // tw und tr sind die Werte aus der Vorlage. Früher gab es nur ein Ziel pro Übung (target).
+      sets: arr(i.sets).map(x => {
+        const tw = num(x.tw), tr = num(x.tr) ?? num(i.target);
+        return { w: num(x.w), r: num(x.r), done: !!x.done, ...(tw != null && { tw }), ...(tr != null && { tr }) };
+      })
     }))
   };
 }
@@ -36,7 +45,7 @@ function cleanData(d) {
   return {
     plans: arr(d.plans).map(p => ({
       id: str(p.id) || uid(), name: str(p.name), updated: num(p.updated) || 0,
-      items: arr(p.items).map(i => ({ ex: str(i.ex), sets: count(i.sets, 3, 20), reps: num(i.reps) }))
+      items: arr(p.items).map(i => ({ ex: str(i.ex), sets: planSets(i) }))
     })),
     sessions: arr(d.sessions).map(cleanSession),
     custom: arr(d.custom).filter(c => str(c.id) && str(c.name)).map(c => ({
@@ -237,7 +246,7 @@ function viewTraining() {
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><a href="${link("plan", p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></a>
-        <button class="icon more" data-act="plan-menu" data-id="${esc(p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+        <a class="icon more" href="${link("plan", p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></a>
         <button class="btn main full" data-act="start" data-id="${esc(p.id)}" aria-label="${esc(p.name || "Neues Workout")} starten" ${p.items.length ? "" : "disabled"}>Starten</button></div>`).join("")}</div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
@@ -248,27 +257,44 @@ function itemHead(i, ex, tail) {
     <button class="icon" data-act="remove-item" data-i="${i}" aria-label="${esc(ex.name)} entfernen">✕</button></div>${tail}`;
 }
 const moveButtons = (i, n, ex) => `<button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${esc(ex.name)} nach oben" ${i ? "" : "disabled"}>↑</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${esc(ex.name)} nach unten" ${i < n - 1 ? "" : "disabled"}>↓</button>`;
-function viewPlan(id) {
-  const p = db.plans.find(x => x.id === id);
-  if (!p) return notFound();
-  return back("#/training", "Workouts")
-    + `<input class="field title-input" data-plan-name value="${esc(p.name)}" placeholder="Name, z. B. Oberkörper" aria-label="Name des Workouts" maxlength="60">
-    <p class="muted">Sätze sind die Durchgänge einer Übung, Wiederholungen (Wdh.) die Bewegungen pro Satz. Änderungen werden automatisch gespeichert.</p>
-    <div class="grid">${p.items.map((it, i) => {
-      const ex = exercise(it.ex), t = TYPES[ex.type];
-      return `<section class="card">${itemHead(i, ex, `<div class="row bottom"><label class="block grow">Sätze<input class="field" inputmode="numeric" data-plan-field="sets" data-i="${i}" value="${it.sets}"></label>
-        <label class="block grow">${{ "Wdh.": "Ziel (Wdh.)", "Sek.": "Ziel (Sek.)", "Min.": "Ziel (Min.)" }[t.r]}<input class="field" inputmode="decimal" data-plan-field="reps" data-i="${i}" value="${inputNum(it.reps)}" placeholder="offen"></label>${moveButtons(i, p.items.length, ex)}</div>`)}</section>`;
-    }).join("")}</div>
-    <button class="btn full actions" data-act="pick">Übungen hinzufügen</button>
-    <button class="btn main full actions" data-act="start" data-id="${esc(p.id)}" ${p.items.length ? "" : "disabled"}>Workout starten</button>
-    <button class="btn danger full actions" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button>`;
+let planId = "", planAt = 0;
+function planPage(it, i, n) {
+  const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
+  return `<section class="plan-page" aria-label="${name}"><div class="set-row set-head"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>
+    ${it.sets.map((x, k) => `<div class="set-row"><span class="set-no">${k + 1}</span><a class="set-name" href="${link("exercise", ex.id)}"><span>${name}</span></a>
+      ${["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")}
+      <button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">✕</button></div>`).join("")}
+    <button class="round-add" data-act="plan-add-set" data-i="${i}" aria-label="Satz hinzufügen" ${it.sets.length < 20 ? "" : "disabled"}>+</button>
+    <div class="row plan-tools"><button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${name} nach vorne" ${i ? "" : "disabled"}>←</button><button class="btn danger" data-act="remove-item" data-i="${i}">Übung entfernen</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${name} nach hinten" ${i < n - 1 ? "" : "disabled"}>→</button></div></section>`;
+}
+function showPlan(p) {
+  if (planId !== p.id) { planId = p.id; planAt = 0; }
+  planAt = Math.max(0, Math.min(planAt, p.items.length - 1));
+  const id = `data-id="${esc(p.id)}"`, n = p.items.length;
+  $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">✕</button></div>
+    <div class="row plan-top"><div class="strip">${p.items.map((it, i) => `<button data-act="show-item" data-i="${i}" aria-label="${esc(exercise(it.ex).name)}">${thumb(exercise(it.ex))}</button>`).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
+    <div class="plan-pages">${p.items.map((it, i) => planPage(it, i, n)).join("") || `<p class="muted center plan-page">Tippe oben auf das Plus, um Übungen hinzuzufügen.</p>`}</div>
+    <div class="dlg-foot row"><button class="btn danger" data-act="delete-plan" ${id}>Löschen</button><button class="btn main grow" data-act="start" ${id} ${n ? "" : "disabled"}>Workout starten</button></div>`;
+  if (!planDialog.open) planDialog.showModal();
+  const pages = $(".plan-pages");
+  pages.scrollLeft = planAt * pages.clientWidth;
+  markItem("instant");
+  pages.addEventListener("scroll", () => {
+    const at = Math.round(pages.scrollLeft / pages.clientWidth);
+    if (at !== planAt && pages.children[at]) { planAt = at; markItem("smooth"); }
+  }, { passive: true });
+}
+function markItem(behavior) {
+  const strip = $(".strip"), all = strip.querySelectorAll("button"), on = all[planAt];
+  all.forEach(b => b === on ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+  if (on) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior });
 }
 
 function placeholders(item, start) {
   const last = historyOf(item.ex, start)[0]?.sets || [];
-  return item.sets.map((_, i) => {
+  return item.sets.map((set, i) => {
     const prev = last[Math.min(i, last.length - 1)];
-    return { w: prev?.w ?? null, r: prev?.r ?? item.target };
+    return { w: set.tw ?? prev?.w ?? null, r: set.tr ?? prev?.r ?? null };
   });
 }
 function editor(s) {
@@ -287,7 +313,7 @@ function viewWorkout() {
   const s = db.active;
   if (!s) return back("#/training", "Workouts") + `<p>Gerade läuft kein Workout.</p>`;
   return back("#/training", "Workouts") + `<header class="head"><div><h1>${esc(s.name)}</h1><span class="muted" id="elapsed">${duration(s)}</span></div><button class="btn main" data-act="finish">Beenden</button></header>
-    ${s.items.length ? `<p class="muted">Graue Zahlen sind Vorschläge vom letzten Mal oder dein Ziel. Tippe auf den Haken, um sie zu übernehmen, oder gib eigene Werte ein.</p>` : ""}
+    ${s.items.length ? `<p class="muted">Graue Zahlen sind Vorschläge aus deinem Plan oder vom letzten Mal. Tippe auf den Haken, um sie zu übernehmen, oder gib eigene Werte ein.</p>` : ""}
     ${editor(s)}<button class="btn danger full actions" data-act="discard">Workout verwerfen</button>`;
 }
 function viewSession(id) {
@@ -379,10 +405,12 @@ function viewData() {
 const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag existiert nicht mehr.</p>`;
 
 function render() {
-  const { view, id } = route();
-  const views = { training: viewTraining, plan: viewPlan, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
+  const { view, id } = route(), plan = view === "plan" && db.plans.find(p => p.id === id);
+  const views = { training: viewTraining, plan: plan ? viewTraining : notFound, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
+  if (plan) showPlan(plan); else if (planDialog.open) planDialog.close();
+  if (view === "training") planId = "";
   const tab = { stats: "stats", session: "stats", data: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#/" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
@@ -413,17 +441,15 @@ function openNewExercise() {
     <button class="btn main full actions">Speichern</button></form>`;
   if (!dialog.open) dialog.showModal();
 }
-function openSheet(title, body) {
-  dialog.className = "sheet";
-  dialog.innerHTML = `<div class="dlg-body"><div class="row"><h2 class="grow" style="margin:0;overflow-wrap:anywhere">${esc(title)}</h2><button type="button" class="icon" data-act="close" aria-label="Schließen">✕</button></div>${body}</div>`;
-  if (!dialog.open) dialog.showModal();
-}
-dialog.addEventListener("close", () => { picker = null; dialog.className = ""; dialog.innerHTML = ""; });
+dialog.addEventListener("close", () => { picker = null; dialog.innerHTML = ""; });
+planDialog.addEventListener("close", () => { if (route().view === "plan" && !planDialog.open) go("#/training"); });
+planDialog.addEventListener("click", e => { if (e.target === planDialog) planDialog.close(); });
+const toastBox = $("#toast");
 let toastTimer;
 function toast(text) {
-  const t = $("#toast");
+  const t = toastBox;
   t.textContent = text; t.classList.add("show");
-  if (dialog.open) dialog.append(t); else document.body.append(t);
+  (dialog.open ? dialog : planDialog.open ? planDialog : document.body).append(t);
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 3000);
 }
 
@@ -435,33 +461,32 @@ function target() {
 }
 function changed(obj, rerender = true) { if (obj) obj.updated = Date.now(); save(); if (rerender) render(); }
 const newSets = n => Array.from({ length: n }, () => ({ w: null, r: null, done: false }));
-const newItem = (id, sets = 3, reps = null) => ({ ex: id, name: exercise(id).name, target: reps, sets: newSets(sets) });
+const newItem = (id, sets) => ({ ex: id, name: exercise(id).name, sets });
 
 const actions = {
   "new-plan"() {
     const p = { id: uid(), name: "", updated: Date.now(), items: [] };
     db.plans.push(p); save(); go(link("plan", p.id));
   },
-  "plan-menu"(b) {
-    const p = db.plans.find(x => x.id === b.dataset.id), id = `data-id="${esc(p.id)}"`;
-    openSheet(p.name || "Neues Workout", `<button class="btn full" data-act="rename-plan" ${id}>Name ändern</button>
-      <a class="btn full" href="${link("plan", p.id)}">Übungen ändern</a>
-      <button class="btn danger full" data-act="delete-plan" ${id}>Löschen</button>`);
-  },
-  "rename-plan"(b) {
-    const p = db.plans.find(x => x.id === b.dataset.id);
-    openSheet("Name ändern", `<form data-rename="${esc(p.id)}"><input class="field" name="name" value="${esc(p.name)}" placeholder="Name, z. B. Oberkörper" aria-label="Name des Workouts" maxlength="60" autocomplete="off"><button class="btn main full">Speichern</button></form>`);
-    $("[data-rename] input").select();
+  "close-plan"() { planDialog.close(); },
+  "show-item"(b) { const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
+  "plan-add-set"(b) { const p = target(), { sets } = p.items[+b.dataset.i]; sets.push({ ...sets.at(-1) }); changed(p); },
+  "plan-del-set"(b) {
+    const p = target(), i = +b.dataset.i, { sets } = p.items[i];
+    if (sets.length > 1) sets.splice(+b.dataset.k, 1);
+    else if (confirm("Das ist der letzte Satz. Die Übung aus dem Workout entfernen?")) p.items.splice(i, 1);
+    else return;
+    changed(p);
   },
   "delete-plan"(b) {
     const plan = db.plans.find(p => p.id === b.dataset.id);
     if (!confirm("Dieses Workout löschen? Deine bisherigen Trainingseinträge bleiben erhalten.")) return;
-    db.plans = db.plans.filter(p => p !== plan); save(); if (dialog.open) dialog.close(); go("#/training");
+    db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
   },
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
     const p = db.plans.find(x => x.id === b.dataset.id), now = Date.now();
-    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, items: p ? p.items.map(i => newItem(i.ex, i.sets, i.reps)) : [] };
+    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })))) : [] };
     save(); go("#/workout");
   },
   finish() {
@@ -469,7 +494,7 @@ const actions = {
     if (!filled) return toast("Trage zuerst mindestens einen Satz ein.");
     const open = total - filled;
     if (!confirm(open ? `Workout beenden? ${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "Workout beenden und speichern?")) return;
-    s.items.forEach(i => { i.sets = validSets(i).map(x => ({ ...x, done: true })); });
+    s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true })); });
     s.items = s.items.filter(i => i.sets.length);
     s.end = s.updated = Date.now();
     db.sessions.push(s); db.active = null;
@@ -485,19 +510,19 @@ const actions = {
     db.sessions = db.sessions.filter(s => s !== target()); save(); go("#/stats");
   },
   "to-plan"() {
-    const s = target(), p = { id: uid(), name: s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: count(i.sets.length, 3, 20), reps: null })) };
+    const s = target(), p = { id: uid(), name: s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i) })) };
     db.plans.push(p); save(); go(link("plan", p.id));
   },
   move(b) {
     const t = target(), i = +b.dataset.i, j = i + +b.dataset.by;
-    [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; changed(t);
+    [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; planAt = j; changed(t);
   },
   "remove-item"(b) {
     const t = target(), it = t.items[+b.dataset.i];
     if (Array.isArray(it.sets) && it.sets.some(s => s.w != null || s.r != null) && !confirm("Übung mit allen eingetragenen Sätzen entfernen?")) return;
     t.items.splice(+b.dataset.i, 1); changed(t);
   },
-  "add-set"(b) { const t = target(); t.items[+b.dataset.i].sets.push(...newSets(1)); changed(t); },
+  "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], last = sets.at(-1); sets.push({ ...newSets(1)[0], tw: last?.tw ?? null, tr: last?.tr ?? null }); changed(t); },
   "del-set"(b) {
     const t = target(), sets = t.items[+b.dataset.i].sets, last = sets.at(-1);
     if ((last.w != null || last.r != null) && !confirm("Der letzte Satz enthält Werte. Trotzdem entfernen?")) return;
@@ -526,7 +551,11 @@ const actions = {
   },
   "add-picked"() {
     const t = target(), plan = route().view === "plan";
-    t.items.push(...picker.picked.map(id => plan ? { ex: id, sets: exercise(id).type === "cardio" ? 1 : 3, reps: null } : newItem(id, exercise(id).type === "cardio" ? 1 : 3)));
+    planAt = t.items.length;
+    t.items.push(...picker.picked.map(id => {
+      const n = exercise(id).type === "cardio" ? 1 : 3;
+      return plan ? { ex: id, sets: planSets({ sets: n }) } : newItem(id, newSets(n));
+    }));
     dialog.close(); changed(t);
   },
   close() { dialog.close(); },
@@ -586,9 +615,9 @@ document.addEventListener("input", e => {
   if ("search" in d) { listQuery = el.value; $("#results").innerHTML = listResults(); }
   else if ("pickerSearch" in d) { picker.q = el.value; updatePicker(); }
   else if ("planName" in d) { const p = target(); p.name = el.value; changed(p, false); }
-  else if ("planField" in d) {
+  else if ("planSet" in d) {
     const p = target(), v = parseInput(el.value);
-    p.items[+d.i][d.planField] = d.planField === "sets" ? count(v, 1, 20) : v || null;
+    p.items[+d.i].sets[+d.planSet][d.f] = d.f === "r" ? v || null : v;
     changed(p, false);
   } else if ("set" in d) {
     const t = target(), s = t.items[+d.i].sets[+d.set];
@@ -604,7 +633,7 @@ document.addEventListener("input", e => {
 document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
-  else if ("planField" in d) el.value = inputNum(target().items[+d.i][d.planField]);
+  else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
   else if ("cat" in d) {
     picker.cat = el.value; updatePicker(); $("#presults").scrollTop = 0;
   } else if ("progress" in d) { chosenExercise = el.value; render(); }
@@ -616,12 +645,6 @@ document.addEventListener("change", e => {
   } else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
 document.addEventListener("submit", e => {
-  if (e.target.matches("[data-rename]")) {
-    e.preventDefault();
-    const plan = db.plans.find(p => p.id === e.target.dataset.rename), name = e.target.elements.name.value.trim();
-    if (!name) return toast("Bitte einen Namen eingeben.");
-    plan.name = name; dialog.close(); return changed(plan);
-  }
   if (!e.target.matches("[data-new-ex]")) return;
   e.preventDefault();
   const f = new FormData(e.target), name = f.get("name").trim();
@@ -648,11 +671,16 @@ addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
 addEventListener("hashchange", e => {
   const old = new URL(e.oldURL).hash || "#/training";
   if (route().view === "exercise" && !old.startsWith("#/exercise/")) cameFrom = /^#\/(exercises|category)/.test(old) ? "" : old;
-  if (dialog.open) dialog.close(); render(); scrollTo(0, 0);
+  const wasPlan = old.startsWith("#/plan/"), isPlan = route().view === "plan";
+  // Ein Workout ohne Namen und Übungen wurde nur angelegt und wieder geschlossen.
+  if (wasPlan && !isPlan) { db.plans = db.plans.filter(p => p.name.trim() || p.items.length); save(); }
+  if (dialog.open) dialog.close();
+  render();
+  if (!(isPlan && old === "#/training") && !(wasPlan && route().view === "training")) scrollTo(0, 0);
 });
 addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); render(); } });
 let lastWidth = innerWidth;
-addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise"].includes(route().view)) render(); } });
+addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan"].includes(route().view)) render(); } });
 setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);
 
 render();
