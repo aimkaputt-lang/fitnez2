@@ -14,7 +14,9 @@ Schräge Fliegende|Kurzhantel|kg|incline flys
 Kurzhantel-Überzüge|Kurzhantel|kg|pullover
 Brustpresse|Maschine|kg|chest press
 Schräge Brustpresse|Maschine|kg|incline chest press
+Schrägbankdrücken Maschine mit Scheiben|Maschine|kg|plate loaded incline press hammer strength iso lateral schräge brustpresse hebelmaschine
 Butterfly|Maschine|kg|pec deck fly
+Chest Crossover|Maschine|kg|crossover maschine brust cable crossover machine fly fliegende
 Bankdrücken Multipresse|Maschine|kg|smith machine bench press
 Cable Crossover|Kabelzug|kg|chest crossover cable fly kabelzug fliegende
 Fliegende am unteren Kabel|Kabelzug|kg|low cable fly chest crossover
