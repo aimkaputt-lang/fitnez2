@@ -504,6 +504,8 @@ function render() {
 }
 
 /* ---------- Dialoge ---------- */
+// Ohne focus() markiert der Browser beim Öffnen den ersten Knopf.
+function openDialog(d) { if (!d.open) d.showModal(); d.focus(); }
 let picker = null;
 function openPicker() {
   picker = { q: "", cat: "", picked: [] };
@@ -511,7 +513,7 @@ function openPicker() {
     <div class="clearable"><input class="field" type="search" data-picker-search placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${clearButton}</div>${catSelect("")}</div>
     <div class="dlg-body" id="presults"></div><div class="dlg-foot row"><button class="btn" data-act="new-ex">Eigene</button><button class="btn main grow" data-act="add-picked"></button></div>`;
   updatePicker();
-  if (!dialog.open) dialog.showModal();
+  openDialog(dialog);
 }
 function updatePicker(keepList) {
   if (!keepList) $("#presults").innerHTML = exerciseList(picker.q, picker.cat, picker.picked);
@@ -527,7 +529,7 @@ function openNewExercise() {
     <label class="block">Gerät<input class="field" name="gear" maxlength="40" placeholder="optional"></label>
     <label class="block">Was trägst du ein?<select class="field" name="type">${Object.entries(TYPES).map(([k, t]) => `<option value="${k}">${t.label}</option>`).join("")}</select></label>
     <button class="btn main full actions">Speichern</button></form>`;
-  if (!dialog.open) dialog.showModal();
+  openDialog(dialog);
 }
 dialog.addEventListener("close", () => { picker = null; dialog.innerHTML = ""; });
 planDialog.addEventListener("close", () => { if (route().view === "plan" && !planDialog.open) go("#/training"); });
@@ -538,7 +540,7 @@ let answer = null;
 function ask(title, text, yes, danger = true) {
   if (askDialog.open) return Promise.resolve(false);
   askDialog.innerHTML = `<h2>${esc(title)}</h2>${text ? `<p class="muted">${esc(text)}</p>` : ""}<div class="row"><button class="btn grow" data-act="ask-no">Abbrechen</button><button class="btn main grow ${danger ? "delete" : ""}" data-act="ask-yes">${yes}</button></div>`;
-  askDialog.showModal();
+  openDialog(askDialog);
   return new Promise(resolve => { answer = resolve; });
 }
 function closeAsk(result) {

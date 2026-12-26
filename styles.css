@@ -137,6 +137,8 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 #tip { position: fixed; z-index: 20; pointer-events: none; background: var(--ink); color: var(--bg); padding: 6px 10px; border-radius: 10px; font-size: 13px; max-width: 220px; }
 
 dialog { width: min(620px, 100vw); max-width: none; height: 100dvh; max-height: none; margin: auto; padding: 0; border: 0; background: var(--bg); color: var(--ink); }
+dialog:focus { outline: 0; }
+.dlg-head > .row { margin-bottom: 10px; }
 dialog[open] { display: flex; flex-direction: column; }
 #ask { width: min(340px, calc(100vw - 48px)); height: fit-content; padding: 22px 18px 18px; border: 1px solid var(--line); border-radius: 30px; background: var(--card); text-align: center; }
 #ask h2 { margin: 0; overflow-wrap: anywhere; }
