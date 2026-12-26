@@ -7,7 +7,7 @@ const TYPES = {
   cardio: { label: "Strecke und Zeit", w: "km", r: "Min." }
 };
 const $ = s => document.querySelector(s);
-const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), tip = $("#tip");
+const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sign = d => `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -533,6 +533,22 @@ dialog.addEventListener("close", () => { picker = null; dialog.innerHTML = ""; }
 planDialog.addEventListener("close", () => { if (route().view === "plan" && !planDialog.open) go("#/training"); });
 planDialog.addEventListener("click", e => { if (e.target === planDialog) planDialog.close(); });
 const toastBox = $("#toast");
+// Eigene Abfrage statt confirm(), weil Browser confirm() unterdrücken können.
+let answer = null;
+function ask(title, text, yes, danger = true) {
+  if (askDialog.open) return Promise.resolve(false);
+  askDialog.innerHTML = `<h2>${esc(title)}</h2>${text ? `<p class="muted">${esc(text)}</p>` : ""}<div class="row"><button class="btn grow" data-act="ask-no">Abbrechen</button><button class="btn main grow ${danger ? "delete" : ""}" data-act="ask-yes">${yes}</button></div>`;
+  askDialog.showModal();
+  return new Promise(resolve => { answer = resolve; });
+}
+function closeAsk(result) {
+  const done = answer;
+  answer = null;
+  if (askDialog.open) askDialog.close();
+  done?.(result);
+}
+askDialog.addEventListener("close", () => closeAsk(false));
+askDialog.addEventListener("click", e => { if (e.target === askDialog) closeAsk(false); });
 let toastTimer;
 function toast(text) {
   const t = toastBox;
@@ -559,22 +575,22 @@ const actions = {
   "close-plan"() { planDialog.close(); },
   "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
   "plan-add-set"(b) { const p = target(), { sets } = p.items[+b.dataset.i]; sets.push({ ...sets.at(-1) }); changed(p); },
-  "plan-del-set"(b) {
+  async "plan-del-set"(b) {
     const p = target(), i = +b.dataset.i, { sets } = p.items[i];
     if (sets.length > 1) sets.splice(+b.dataset.k, 1);
-    else if (confirm("Das ist der letzte Satz. Die Übung aus dem Workout entfernen?")) p.items.splice(i, 1);
+    else if (await ask("Übung entfernen?", "Das ist der letzte Satz dieser Übung.", "Entfernen")) p.items.splice(i, 1);
     else return;
     changed(p);
   },
-  "delete-plan"(b) {
+  async "delete-plan"(b) {
     const plan = db.plans.find(p => p.id === b.dataset.id);
-    if (!confirm("Dieses Workout löschen? Deine bisherigen Trainingseinträge bleiben erhalten.")) return;
+    if (!await ask("Workout löschen?", "Deine bisherigen Trainingseinträge bleiben erhalten.", "Löschen")) return;
     db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
   },
-  "ask-start"(b) {
+  async "ask-start"(b) {
     const p = db.plans.find(x => x.id === b.dataset.id);
     if (!p.items.length) return go(link("plan", p.id));
-    if (db.active || confirm(`Workout „${p.name || "Neues Workout"}“ starten?`)) actions.start(b);
+    if (db.active || await ask(`Workout „${p.name || "Neues Workout"}“ starten?`, "", "Starten", false)) actions.start(b);
   },
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
@@ -582,14 +598,14 @@ const actions = {
     db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })))) : [] };
     save(); go("#/workout");
   },
-  finish() {
+  async finish() {
     const s = db.active, total = s.items.reduce((n, i) => n + i.sets.length, 0), filled = setCount(s);
     if (!filled) {
-      if (!confirm("Workout beenden? Es ist nichts eingetragen, deshalb wird es nicht gespeichert.")) return;
+      if (!await ask("Workout beenden?", "Es ist nichts eingetragen, deshalb wird es nicht gespeichert.", "Beenden", false)) return;
       db.active = null; save(); toast("Workout beendet"); return go("#/training");
     }
     const open = total - filled;
-    if (!confirm(open ? `Workout beenden? ${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "Workout beenden und speichern?")) return;
+    if (!await ask("Workout beenden?", open ? `${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "", "Beenden", false)) return;
     s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true })); });
     s.items = s.items.filter(i => i.sets.length);
     s.end = s.updated = Date.now();
@@ -597,12 +613,12 @@ const actions = {
     if (!save()) { db.sessions.pop(); db.active = s; return; }
     toast("Workout gespeichert"); go(link("session", s.id));
   },
-  discard() {
-    if (!confirm("Laufendes Workout wirklich verwerfen? Alle Eingaben gehen verloren.")) return;
+  async discard() {
+    if (!await ask("Workout verwerfen?", "Alle Eingaben gehen verloren.", "Verwerfen")) return;
     db.active = null; save(); go("#/training");
   },
-  "delete-session"() {
-    if (!confirm("Diesen Eintrag endgültig löschen?")) return;
+  async "delete-session"() {
+    if (!await ask("Eintrag löschen?", "Das lässt sich nicht rückgängig machen.", "Löschen")) return;
     db.sessions = db.sessions.filter(s => s !== target()); save(); go("#/stats");
   },
   "to-plan"() {
@@ -613,15 +629,15 @@ const actions = {
     const t = target(), i = +b.dataset.i, j = i + +b.dataset.by;
     [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; changed(t);
   },
-  "remove-item"(b) {
+  async "remove-item"(b) {
     const t = target(), it = t.items[+b.dataset.i];
-    if (Array.isArray(it.sets) && it.sets.some(s => s.w != null || s.r != null) && !confirm("Übung mit allen eingetragenen Sätzen entfernen?")) return;
+    if (Array.isArray(it.sets) && it.sets.some(s => s.w != null || s.r != null) && !await ask("Übung entfernen?", "Alle eingetragenen Sätze dieser Übung werden gelöscht.", "Entfernen")) return;
     t.items.splice(+b.dataset.i, 1); changed(t);
   },
   "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], next = nextSet(t.items[+b.dataset.i], t.start); sets.push({ ...newSets(1)[0], tw: next.w, tr: next.r }); changed(t); },
-  "del-set"(b) {
+  async "del-set"(b) {
     const t = target(), sets = t.items[+b.dataset.i].sets, last = sets.at(-1);
-    if ((last.w != null || last.r != null) && !confirm("Der letzte Satz enthält Werte. Trotzdem entfernen?")) return;
+    if ((last.w != null || last.r != null) && !await ask("Letzten Satz entfernen?", "Er enthält schon Werte.", "Entfernen")) return;
     sets.pop(); changed(t);
   },
   check(b) {
@@ -659,16 +675,18 @@ const actions = {
     dialog.close(); changed(t);
   },
   close() { dialog.close(); },
+  "ask-yes"() { closeAsk(true); },
+  "ask-no"() { closeAsk(false); },
   "clear-search"(b) {
     const el = b.previousElementSibling;
     el.value = ""; el.focus(); el.dispatchEvent(new Event("input", { bubbles: true }));
   },
   "new-ex": openNewExercise,
-  "delete-ex"() {
+  async "delete-ex"() {
     const { id } = route();
     if (db.plans.some(p => p.items.some(i => i.ex === id)) || db.active?.items.some(i => i.ex === id) || db.sessions.some(s => s.items.some(i => i.ex === id)))
       return toast("Diese Übung wird in Workouts verwendet und kann nicht gelöscht werden.");
-    if (!confirm("Eigene Übung löschen?")) return;
+    if (!await ask("Eigene Übung löschen?", "", "Löschen")) return;
     db.custom = db.custom.filter(c => c.id !== id); save(); go(listHash);
   },
   range(b) { range = +b.dataset.v; render(); },
@@ -782,10 +800,11 @@ addEventListener("hashchange", e => {
   // Ein Workout ohne Namen und Übungen wurde nur angelegt und wieder geschlossen.
   if (wasPlan && !isPlan) { db.plans = db.plans.filter(p => p.name.trim() || p.items.length); save(); }
   if (dialog.open) dialog.close();
+  closeAsk(false);
   render();
   if (!(isPlan && old === "#/training") && !(wasPlan && route().view === "training")) scrollTo(0, 0);
 });
-addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); render(); } });
+addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); closeAsk(false); render(); } });
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "workout"].includes(route().view)) render(); } });
 setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);
