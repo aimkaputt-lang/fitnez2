@@ -169,6 +169,8 @@ const MUSCLES = {
   }
 };
 const SILHOUETTE = "M100 44H109L110 61C116 70 130 73 142 76C156 78 163 90 163 105C167 120 170 132 170 146C176 160 179 178 179 196C183 204 183 216 178 223C171 225 166 214 166 204L165 198C159 182 153 166 152 150C147 138 143 124 140 112C138 134 129 152 129 170C129 185 135 195 138 210C143 234 142 262 134 292C139 312 136 340 129 370L131 383C138 389 136 394 128 394H114C112 388 114 380 114 370C107 345 105 320 108 296C103 270 101 245 100 224Z";
+// Nur Hüfte und Beine, damit im Bein-Ausschnitt keine Hände zu sehen sind.
+const LEGS = "M100 170H129" + SILHOUETTE.slice(SILHOUETTE.indexOf("C129 185"));
 const PICTURES = {
   "Rücken": ["back", ["traps", "lats", "lower"], "4 6 192 192"],
   "Brust": ["front", ["chest"], "4 6 192 192"],
@@ -176,7 +178,7 @@ const PICTURES = {
   "Bizeps": ["front", ["biceps"], "4 34 192 192"],
   "Trizeps": ["back", ["triceps"], "4 34 192 192"],
   "Bauch": ["front", ["abs"], "4 44 192 192"],
-  "Beine": ["front", ["quads", "calves"], "0 200 200 200"]
+  "Beine": ["front", ["quads", "calves"], "0 200 200 200", LEGS]
 };
 const DRAWINGS = {
   add: `<path class="p-line" d="M100 62v76M62 100h76"/>`,
@@ -189,8 +191,8 @@ function picture(name) {
   if (DRAWINGS[name]) return `<svg class="pic" viewBox="0 0 200 200" aria-hidden="true">${DRAWINGS[name]}</svg>`;
   return bodyPicture(...PICTURES[name]);
 }
-function bodyPicture(side, on, box) {
-  const half = `<path class="p-body" d="${SILHOUETTE}"/>` + Object.entries(MUSCLES[side]).map(([k, d]) => `<path class="${on.includes(k) ? "p-on" : "p-muscle"}" d="${d}"/>`).join("");
+function bodyPicture(side, on, box, shape = SILHOUETTE) {
+  const half = `<path class="p-body" d="${shape}"/>` + Object.entries(MUSCLES[side]).map(([k, d]) => `<path class="${on.includes(k) ? "p-on" : "p-muscle"}" d="${d}"/>`).join("");
   return `<svg class="pic" viewBox="${box}" aria-hidden="true"><ellipse class="p-body" cx="100" cy="30" rx="16" ry="21"/><g>${half}</g><g transform="matrix(-1 0 0 1 200 0)">${half}</g></svg>`;
 }
 // Zeigt die Körperseite, zu der die meisten Übungen des Workouts gehören.
