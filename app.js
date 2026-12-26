@@ -436,6 +436,7 @@ function filterExercises(q, cat) {
     return words.every(w => a.includes(normalize(w)) || b.includes(plain(w)));
   });
 }
+const clearButton = `<button type="button" class="clear" data-act="clear-search" aria-label="Suche leeren">✕</button>`;
 const catSelect = cat => `<select class="field cat-select" data-cat aria-label="Kategorie auswählen"><option value="">Alle Kategorien</option>${CATEGORIES.map(c => `<option ${c === cat ? "selected" : ""}>${c}</option>`).join("")}</select>`;
 function exerciseList(q, cat, picked) {
   const found = filterExercises(q, cat);
@@ -456,7 +457,7 @@ const listResults = () => route().view === "category" || listQuery.trim() ? exer
 function openList(hash, cat) {
   if (listHash !== hash) listQuery = "";
   listHash = hash; listCat = cat;
-  return `<div class="search"><input class="field" type="search" data-search value="${esc(listQuery)}" placeholder="${cat ? `In ${cat} suchen` : "Name, Muskel oder Gerät suchen"}" aria-label="Übungen suchen" autocomplete="off"></div><div id="results">${listResults()}</div>`;
+  return `<div class="search"><div class="clearable"><input class="field" type="search" data-search value="${esc(listQuery)}" placeholder="${cat ? `In ${cat} suchen` : "Name, Muskel oder Gerät suchen"}" aria-label="Übungen suchen" autocomplete="off">${clearButton}</div></div><div id="results">${listResults()}</div>`;
 }
 const viewExercises = () => head("Übungen") + openList("#/exercises", "");
 function viewCategory(id) {
@@ -504,7 +505,7 @@ let picker = null;
 function openPicker() {
   picker = { q: "", cat: "", picked: [] };
   dialog.innerHTML = `<div class="dlg-head"><div class="row"><h2 class="grow" style="margin:0">Übungen hinzufügen</h2><button class="icon" data-act="close" aria-label="Schließen">✕</button></div>
-    <input class="field" type="search" data-picker-search placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${catSelect("")}</div>
+    <div class="clearable"><input class="field" type="search" data-picker-search placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${clearButton}</div>${catSelect("")}</div>
     <div class="dlg-body" id="presults"></div><div class="dlg-foot row"><button class="btn" data-act="new-ex">Eigene</button><button class="btn main grow" data-act="add-picked"></button></div>`;
   updatePicker();
   if (!dialog.open) dialog.showModal();
@@ -655,6 +656,10 @@ const actions = {
     dialog.close(); changed(t);
   },
   close() { dialog.close(); },
+  "clear-search"(b) {
+    const el = b.previousElementSibling;
+    el.value = ""; el.focus(); el.dispatchEvent(new Event("input", { bubbles: true }));
+  },
   "new-ex": openNewExercise,
   "delete-ex"() {
     const { id } = route();
