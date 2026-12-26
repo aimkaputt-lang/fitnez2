@@ -9,7 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const sign = d => `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
+const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -182,8 +182,8 @@ const PICTURES = {
 };
 const DRAWINGS = {
   add: `<path class="p-line" d="M100 62v76M62 100h76"/>`,
-  play: `<path class="p-act" d="M74 58Q74 48 83 53L146 92Q154 100 146 108L83 147Q74 152 74 142Z"/>`,
-  all: `<g transform="rotate(-40 100 100)"><rect class="p-body" x="60" y="93" width="80" height="14" rx="4"/><path class="p-act" d="M46 58h14q5 0 5 5v74q0 5-5 5H46q-5 0-5-5V63q0-5 5-5zM140 58h14q5 0 5 5v74q0 5-5 5h-14q-5 0-5-5V63q0-5 5-5z"/><path class="p-body" d="M27 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5zM167 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5z"/></g>`,
+  play: `<path class="p-on" d="M74 58Q74 48 83 53L146 92Q154 100 146 108L83 147Q74 152 74 142Z"/>`,
+  all: `<g transform="rotate(-40 100 100)"><rect class="p-body" x="60" y="93" width="80" height="14" rx="4"/><path class="p-on" d="M46 58h14q5 0 5 5v74q0 5-5 5H46q-5 0-5-5V63q0-5 5-5zM140 58h14q5 0 5 5v74q0 5-5 5h-14q-5 0-5-5V63q0-5 5-5z"/><path class="p-body" d="M27 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5zM167 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5z"/></g>`,
   "Cardio": `<path class="p-on" d="M100 168C62 140 32 114 32 80C32 56 50 40 70 40C83 40 94 47 100 58C106 47 117 40 130 40C150 40 168 56 168 80C168 114 138 140 100 168Z"/><path class="p-pulse" d="M20 100H70L82 76L100 128L114 92L120 100H180"/>`,
   "Dehnen": `<g class="p-limb"><path d="M52 146L64 92"/><path class="p-limb-on" d="M56 148H160"/><path d="M160 148V128"/><path class="p-arm" d="M66 94L108 116L150 128"/></g><circle class="p-body" cx="82" cy="62" r="17"/>`
 };
