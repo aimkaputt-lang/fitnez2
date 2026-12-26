@@ -286,20 +286,18 @@ const emptyStrip = `<span class="ghost"></span>`.repeat(4);
 const carousel = (items, page) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("") || emptyStrip}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button></div></div>
     <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || `<section class="plan-page"></section>`}</div>`;
 const nameInput = p => `<input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done">`;
-const deletePlan = p => `<div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
 function viewCreate(id) {
   const p = db.plans.find(x => x.id === id);
   return p ? `<header class="row create-head"><button class="icon round" data-act="cancel-plan" data-id="${esc(p.id)}" aria-label="Abbrechen">${cross}</button><a class="btn main" href="#/training">Fertig</a></header>
     <div class="row create-name">${nameInput(p)}</div>
     <h2 class="strip-title">Übungen</h2>
-    ${carousel(p.items, planPage)}
-    ${deletePlan(p)}` : notFound();
+    ${carousel(p.items, planPage)}` : notFound();
 }
 function showPlan(p) {
   $("#plan-body").innerHTML = `<div class="row plan-head">${nameInput(p)}<button class="icon round" data-act="close-plan" aria-label="Schließen">${cross}</button></div>
     <h2 class="strip-title">Übungen</h2>
     ${carousel(p.items, planPage)}
-    ${deletePlan(p)}`;
+    <div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
   if (!planDialog.open) planDialog.showModal();
 }
 function startCarousel(id, items, first, scrolled) {
