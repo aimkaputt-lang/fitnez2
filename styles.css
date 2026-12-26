@@ -60,7 +60,7 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .clearable { position: relative; isolation: isolate; }
 .clearable .field { padding-right: 46px; }
 .clearable .field::-webkit-search-cancel-button { display: none; }
-.clear { z-index: 0; position: absolute; top: 0; right: 0; width: 46px; height: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-size: 11px; }
+.clear { z-index: 0; position: absolute; top: 0; right: 0; width: 46px; height: 100%; padding: 0; border: 0; background: none; color: var(--ink); font-size: 13px; }
 .clear::before { content: ""; position: absolute; z-index: -1; left: 12px; top: 50%; width: 22px; height: 22px; margin-top: -11px; border-radius: 50%; background: #4a4a50; }
 .field:placeholder-shown + .clear { display: none; }
 .search { position: sticky; z-index: 3; top: 0; background: var(--bg); padding: calc(8px + env(safe-area-inset-top)) 0 8px; margin-top: -8px; }
@@ -76,7 +76,7 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .item[aria-pressed=true] { background: var(--tint); }
 .sign { width: .7em; height: .7em; vertical-align: middle; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; }
 .btn .sign { margin-right: 6px; }
-.strip-add .sign, .set-plus .sign { display: block; margin: auto; }
+.strip-add .sign, .set-plus .sign, .check .sign, .set-del .sign, .clear .sign { display: block; margin: auto; }
 .mark { color: var(--accent); font-weight: 700; font-size: 20px; }
 .cat { margin: 20px 0 8px; }
 
@@ -143,7 +143,7 @@ dialog[open] { display: flex; flex-direction: column; }
 .plan-head { padding: 14px 14px 0 10px; }
 .title-input { min-width: 0; min-height: 46px; padding: 4px 8px; border: 1px solid transparent; border-radius: 16px; background: none; font-size: 24px; font-weight: 700; text-overflow: ellipsis; }
 .title-input:focus { background: var(--card); border-color: var(--line); }
-.icon.round { border: 2px solid var(--line); border-radius: 50%; color: var(--ink); font-size: 17px; }
+.icon.round { border: 2px solid var(--line); border-radius: 50%; color: var(--ink); font-size: 20px; }
 .plan-top { padding: 12px 14px 6px; }
 .strip { position: relative; flex: 1; min-width: 0; height: 78px; display: flex; align-items: center; gap: 10px; padding: 9px; border: 2px solid var(--line); border-radius: 30px; overflow-x: auto; overscroll-behavior: contain; scrollbar-width: none; }
 .strip::-webkit-scrollbar { display: none; }
@@ -166,14 +166,15 @@ dialog[open] { display: flex; flex-direction: column; }
 .set-name span { padding-top: 2px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; overflow-wrap: anywhere; hyphens: auto; -webkit-hyphens: auto; }
 .set-row input { width: 100%; height: 44px; padding: 0; border: 0; border-radius: 13px; background: none; text-align: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .set-row input::placeholder { color: var(--muted); }
-.set-del { width: 52px; height: 52px; margin: -2px; border: 0; border-radius: 50%; background: #ea4e3d; color: #1a0705; font-size: 18px; font-weight: 700; }
+.set-del { width: 52px; height: 52px; margin: -2px; border: 0; border-radius: 50%; background: #ea4e3d; color: #1a0705; font-size: 22px; }
 .set-check { width: 52px; height: 52px; margin: -2px; border-radius: 50%; background: var(--card); }
 .set-row.done { background: var(--tint); border-color: var(--accent); }
 .done .set-no { border-color: var(--accent); }
 .done .set-check { background: var(--accent); }
 .strip button.all-done { position: relative; opacity: .6; }
 .strip button.all-done[aria-current] { opacity: 1; }
-.all-done::after { content: "✓"; position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 13px; font-weight: 700; line-height: 20px; }
+.badge { display: none; }
+.all-done .badge { display: flex; align-items: center; justify-content: center; pointer-events: none; position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 15px; }
 .live-page { display: flex; flex-direction: column; max-width: 680px; height: 100dvh; padding-bottom: calc(74px + var(--nav-gap)); }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
