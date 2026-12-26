@@ -247,7 +247,7 @@ function viewTraining() {
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><button class="plan-open" data-act="ask-start" data-id="${esc(p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></button>
-        <a class="icon more" href="${link("plan", p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></a></div>`).join("")}</div>`
+        <a class="icon more" href="${link("plan", p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></a></div>`).join("")}</div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
 const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
