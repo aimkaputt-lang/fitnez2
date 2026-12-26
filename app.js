@@ -9,6 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const sign = d => `<svg class="sign" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -259,7 +260,7 @@ const moveButtons = (i, n, ex) => `<button class="icon" data-act="move" data-i="
 let planId = "", planAt = 0, sortedAt = 0;
 const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row ${cells.cls || ""}" ${attrs}><span class="set-no">${cells.no}</span>${cells.id ? `<a class="set-name" href="${link("exercise", cells.id)}"><span>${name}</span></a>` : `<span class="set-name"><span>${name}</span></span>`}${cells.rest}</${tag}>`;
 const setHead = t => `<div class="set-row set-head"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
-const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">+</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
+const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
@@ -282,8 +283,8 @@ function livePage(it, i, start) {
 }
 const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
 const emptyStrip = `<span class="ghost"></span>`.repeat(4);
-const emptyPage = `<section class="plan-page">${setHead(TYPES.kg)}${setRow({ cls: "set-add", no: 1, rest: `<span>–</span><span>–</span><span class="set-plus">+</span>` }, "Übung hinzufügen", "button", `data-act="pick"`)}</section>`;
-const carousel = (items, page) => `<div class="row plan-top"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}</button>`; }).join("") || emptyStrip}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
+const emptyPage = `<section class="plan-page">${setHead(TYPES.kg)}${setRow({ cls: "set-add", no: 1, rest: `<span>–</span><span>–</span><span class="set-plus">${plus}</span>` }, "Übung hinzufügen", "button", `data-act="pick"`)}</section>`;
+const carousel = (items, page) => `<div class="row plan-top"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}</button>`; }).join("") || emptyStrip}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button></div>
     <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || emptyPage}</div>`;
 function showPlan(p) {
   $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">✕</button></div>
@@ -382,7 +383,7 @@ function editor(s) {
         <td class="n">${k + 1}</td>
         ${["w", "r"].map(f => `<td><input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${esc(ex.name)}, Satz ${k + 1}, ${t[f]}"></td>`).join("")}
         <td class="b"><button class="check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">✓</button></td></tr>`).join("")}</tbody></table>
-      <div class="row actions"><button class="btn grow" data-act="add-set" data-i="${i}">+ Satz</button><button class="btn grow" data-act="del-set" data-i="${i}" ${it.sets.length > 1 ? "" : "disabled"}>− Satz</button>${moveButtons(i, s.items.length, ex)}</div>`)}</section>`;
+      <div class="row actions"><button class="btn grow" data-act="add-set" data-i="${i}">${plus}Satz</button><button class="btn grow" data-act="del-set" data-i="${i}" ${it.sets.length > 1 ? "" : "disabled"}>${minus}Satz</button>${moveButtons(i, s.items.length, ex)}</div>`)}</section>`;
   }).join("")}</div><button class="btn full actions" data-act="pick">Übungen hinzufügen</button>`;
 }
 function refreshRow(row, t, i, s) {
@@ -447,7 +448,7 @@ function exerciseList(q, cat, picked) {
     const group = found.filter(e => e.cat === c);
     return group.length ? `<h2 class="cat${cat === c ? " sr" : ""}">${c} <span class="muted">${group.length}</span></h2><ul class="list ex-list">${group.map(e => {
       const text = `${thumb(e)}<span class="grow"><b>${esc(e.name)}</b><span class="muted">${esc(regions(e))}</span></span>`;
-      return `<li>${picked ? `<button class="item" data-act="toggle" data-id="${esc(e.id)}" aria-pressed="${picked.includes(e.id)}">${text}<span class="mark">${picked.includes(e.id) ? "✓" : "+"}</span></button>` : `<a class="item" href="${link("exercise", e.id)}">${text}<span class="muted">›</span></a>`}</li>`;
+      return `<li>${picked ? `<button class="item" data-act="toggle" data-id="${esc(e.id)}" aria-pressed="${picked.includes(e.id)}">${text}<span class="mark">${picked.includes(e.id) ? "✓" : plus}</span></button>` : `<a class="item" href="${link("exercise", e.id)}">${text}<span class="muted">›</span></a>`}</li>`;
     }).join("")}</ul>` : "";
   }).join("");
 }
@@ -465,7 +466,7 @@ const viewExercises = () => head("Übungen") + openList("#/exercises", "");
 function viewCategory(id) {
   if (id !== "alle" && !CATEGORIES.includes(id)) return notFound();
   const cat = id === "alle" ? "" : id;
-  return `<header class="bar"><a class="icon" href="#/exercises" aria-label="Zurück zu Übungen">‹</a><h1>${cat || "Alle Übungen"}</h1><button class="icon" data-act="new-ex" aria-label="Eigene Übung anlegen">+</button></header>` + openList(link("category", id), cat);
+  return `<header class="bar"><a class="icon" href="#/exercises" aria-label="Zurück zu Übungen">‹</a><h1>${cat || "Alle Übungen"}</h1><button class="icon" data-act="new-ex" aria-label="Eigene Übung anlegen">${plus}</button></header>` + openList(link("category", id), cat);
 }
 function viewExercise(id) {
   const hist = historyOf(id), named = db.sessions.flatMap(s => s.items).find(i => i.ex === id);
@@ -645,7 +646,7 @@ const actions = {
   toggle(b) {
     const id = b.dataset.id, at = picker.picked.indexOf(id), on = at < 0;
     if (on) picker.picked.push(id); else picker.picked.splice(at, 1);
-    b.setAttribute("aria-pressed", on); b.querySelector(".mark").textContent = on ? "✓" : "+";
+    b.setAttribute("aria-pressed", on); b.querySelector(".mark").innerHTML = on ? "✓" : plus;
     updatePicker(true);
   },
   "add-picked"() {

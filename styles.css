@@ -74,6 +74,9 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .item { width: 100%; min-height: 58px; padding: 9px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; border: 0; background: none; color: inherit; text-align: left; text-decoration: none; }
 .item b { display: block; font-weight: 600; overflow-wrap: anywhere; }
 .item[aria-pressed=true] { background: var(--tint); }
+.sign { width: .7em; height: .7em; vertical-align: middle; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; }
+.btn .sign { margin-right: 6px; }
+.strip-add .sign, .set-plus .sign { display: block; margin: auto; }
 .mark { color: var(--accent); font-weight: 700; font-size: 20px; }
 .cat { margin: 20px 0 8px; }
 
