@@ -199,8 +199,11 @@ function instructions(ex) {
   const g = guideOf(ex);
   if (!g.text) return "";
   const list = (tag, items) => `<${tag}>${items.map(t => `<li>${esc(t)}</li>`).join("")}</${tag}>`;
-  return `<section class="card guide"><p>${esc(g.text)}</p><h3>So geht es</h3>${list("ol", g.steps)}${g.tips.length ? `<h3>Darauf achten</h3>${list("ul", g.tips)}` : ""}
-    <p><b>Hauptsächlich trainiert:</b> ${g.main.join(", ")}</p>${g.also.length ? `<p><b>Hilft mit:</b> ${g.also.join(", ")}</p>` : ""}</section>`;
+  return `<div class="guide">
+    <section class="card"><h3>Beschreibung</h3><p>${esc(g.text)}</p></section>
+    <section class="card do"><h3>Ausführung</h3>${list("ol", g.steps)}</section>
+    ${g.tips.length ? `<section class="card watch"><h3>Darauf achten</h3>${list("ul", g.tips)}</section>` : ""}
+    <section class="card"><h3>Trainierte Muskeln</h3><p><b>Hauptsächlich:</b> ${g.main.join(", ")}</p>${g.also.length ? `<p><b>Hilft mit:</b> ${g.also.join(", ")}</p>` : ""}</section></div>`;
 }
 
 /* ---------- Ansichten ---------- */

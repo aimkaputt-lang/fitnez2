@@ -2,13 +2,13 @@
   color-scheme: light dark;
   --bg: #f5f4f1; --card: #ffffff; --soft: #eceae5; --line: #dedbd4;
   --ink: #1b1b1d; --muted: #676460;
-  --accent: #c2410c; --on-accent: #ffffff; --tint: #fbe9e0; --danger: #b3261e; --chart: #c2410c; --photo: #dcf0fb; --body: #d3cfc7; --muscle: #c3beb5;
+  --accent: #c2410c; --on-accent: #ffffff; --tint: #fbe9e0; --danger: #b3261e; --chart: #c2410c; --photo: #dcf0fb; --green: #e3f4e6; --green-line: #a3d3ac; --green-ink: #1b6b2f; --red: #fde6e4; --red-line: #efb0ab; --red-ink: #a3201a; --body: #d3cfc7; --muscle: #c3beb5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #141416; --card: #1f1f22; --soft: #2b2b2f; --line: #37373c;
     --ink: #f3f2ef; --muted: #a9a7a2;
-    --accent: #f97a3d; --on-accent: #1a0d05; --tint: #3a2419; --danger: #ff8a80; --chart: #e5622a; --photo: #2b2b2f; --body: #4a4a50; --muscle: #5a5a61;
+    --accent: #f97a3d; --on-accent: #1a0d05; --tint: #3a2419; --danger: #ff8a80; --chart: #e5622a; --photo: #2b2b2f; --green: #17301d; --green-line: #2f6b3c; --green-ink: #86dc98; --red: #3b1a19; --red-line: #80342f; --red-ink: #ff9d95; --body: #4a4a50; --muscle: #5a5a61;
   }
 }
 * { box-sizing: border-box; }
@@ -112,8 +112,12 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .paused img { animation-play-state: paused !important; }
 @keyframes move { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
 .split { display: grid; gap: 14px; }
-.guide h3 { margin-top: 18px; }
-.guide ol, .guide ul { margin: 8px 0 14px; padding-left: 22px; }
+.guide { display: grid; gap: 12px; }
+.guide .do { background: var(--green); border-color: var(--green-line); }
+.guide .do h3 { color: var(--green-ink); }
+.guide .watch { background: var(--red); border-color: var(--red-line); }
+.guide .watch h3 { color: var(--red-ink); }
+.guide ol, .guide ul { margin: 8px 0 0; padding-left: 22px; }
 .guide li { margin: 6px 0; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .tile strong { display: block; font-size: 27px; line-height: 1.2; letter-spacing: -.02em; }
