@@ -245,9 +245,8 @@ function viewTraining() {
     + `<div class="cats">
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
-      ${db.plans.map(p => `<div class="cat-tile plan-tile"><a href="${link("plan", p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></a>
-        <a class="icon more" href="${link("plan", p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></a>
-        <button class="btn main full" data-act="start" data-id="${esc(p.id)}" aria-label="${esc(p.name || "Neues Workout")} starten" ${p.items.length ? "" : "disabled"}>Starten</button></div>`).join("")}</div>`
+      ${db.plans.map(p => `<div class="cat-tile plan-tile"><button class="plan-open" data-act="ask-start" data-id="${esc(p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></button>
+        <a class="icon more" href="${link("plan", p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></a></div>`).join("")}</div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
 const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
@@ -537,6 +536,11 @@ const actions = {
     const plan = db.plans.find(p => p.id === b.dataset.id);
     if (!confirm("Dieses Workout löschen? Deine bisherigen Trainingseinträge bleiben erhalten.")) return;
     db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
+  },
+  "ask-start"(b) {
+    const p = db.plans.find(x => x.id === b.dataset.id);
+    if (!p.items.length) return go(link("plan", p.id));
+    if (db.active || confirm(`Workout „${p.name || "Neues Workout"}“ starten?`)) actions.start(b);
   },
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
