@@ -292,7 +292,7 @@ const carousel = (items, page, edit = true) => `<div class="plan-top"><div class
 const nameInput = p => `<input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done">`;
 function viewCreate(id) {
   const p = db.plans.find(x => x.id === id);
-  return p ? `<header class="row create-head"><button class="icon round" data-act="cancel-plan" data-id="${esc(p.id)}" aria-label="Abbrechen">${cross}</button><a class="icon round" href="#/training" aria-label="Fertig">${tick}</a></header>
+  return p ? `<header class="row create-head"><button class="icon round" data-act="cancel-plan" data-id="${esc(p.id)}" aria-label="Abbrechen">${cross}</button><h1>Neues Workout</h1><a class="icon round" href="#/training" aria-label="Fertig">${tick}</a></header>
     <div class="row create-name">${nameInput(p)}</div>
     <h2 class="strip-title">Übungen</h2>
     ${carousel(p.items, planPage)}` : notFound();

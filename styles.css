@@ -187,6 +187,7 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page .plan-top { padding: 26px 0 10px; }
 html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .create-head { justify-content: space-between; }
+.create-head h1 { margin: 0; font-size: 20px; }
 .create-head a.round { color: var(--accent); }
 .create-name { margin-top: 18px; }
 .strip-title { margin: 18px 0 0; }
