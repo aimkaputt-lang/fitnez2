@@ -47,7 +47,9 @@ Hyperextensions|Körpergewicht|bw|rückenstrecker back extension
 Rückenstrecker-Maschine|Maschine|kg|back extension
 Superman|Körpergewicht|time|unterer rücken
 Shrugs Langhantel|Langhantel|kg|schulterheben nacken trapez
-Shrugs Kurzhantel|Kurzhantel|kg|schulterheben nacken trapez`,
+Shrugs Kurzhantel|Kurzhantel|kg|schulterheben nacken trapez
+Dead Hang|Körpergewicht|time|aushängen griffkraft unterarme
+Farmers Walk|Kurzhantel|time|farmers carry griffkraft ganzkörper`,
   "Schultern": `
 Schulterdrücken Langhantel|Langhantel|kg|overhead press military press
 Schulterdrücken Kurzhantel|Kurzhantel|kg|dumbbell shoulder press
@@ -69,7 +71,12 @@ Außenrotation am Kabel|Kabelzug|kg|external rotation rotatorenmanschette
 Innenrotation am Kabel|Kabelzug|kg|internal rotation rotatorenmanschette
 Band Pull-Aparts|Widerstandsband|bw|hintere schulter
 Pike Push-ups|Körpergewicht|bw|liegestütze schulter
-Handstand-Liegestütze|Körpergewicht|bw|handstand push up`,
+Handstand-Liegestütze|Körpergewicht|bw|handstand push up
+Kettlebell Clean and Press|Kettlebell|kg|umsetzen ganzkörper
+Kettlebell Snatch|Kettlebell|kg|reißen ganzkörper
+Turkish Get-up|Kettlebell|kg|türkisches aufstehen ganzkörper
+Umsetzen und Stoßen|Langhantel|kg|clean and jerk ganzkörper
+Reißen|Langhantel|kg|snatch ganzkörper`,
   "Bizeps": `
 Langhantel-Curls|Langhantel|kg|barbell curl
 SZ-Curls|SZ-Stange|kg|ez bar curl
@@ -82,7 +89,11 @@ Spider Curls|Kurzhantel|kg|bizeps
 Curls am Kabel|Kabelzug|kg|cable curl
 Hammercurls am Seil|Kabelzug|kg|rope hammer curl
 Bizepsmaschine|Maschine|kg|bicep curl machine
-Band-Curls|Widerstandsband|bw|band curl`,
+Band-Curls|Widerstandsband|bw|band curl
+Handgelenk-Curls|Langhantel|kg|wrist curl unterarme
+Reverse Handgelenk-Curls|Langhantel|kg|reverse wrist curl unterarme
+Reverse Curls|SZ-Stange|kg|unterarm obergriff unterarme
+Plate Pinch|Hantelscheibe|time|griffkraft unterarme`,
   "Trizeps": `
 Trizepsdrücken am Kabel|Kabelzug|kg|triceps pushdown
 Trizepsdrücken am Seil|Kabelzug|kg|rope pushdown
@@ -96,12 +107,6 @@ Dip-Maschine|Maschine|kg|dips
 Trizeps-Dips|Körpergewicht|bw|barrenstütz
 Bank-Dips|Körpergewicht|bw|bench dips
 Enge Liegestütze|Körpergewicht|bw|diamond push up`,
-  "Unterarme": `
-Handgelenk-Curls|Langhantel|kg|wrist curl
-Reverse Handgelenk-Curls|Langhantel|kg|reverse wrist curl
-Reverse Curls|SZ-Stange|kg|unterarm obergriff
-Dead Hang|Körpergewicht|time|aushängen griffkraft
-Plate Pinch|Hantelscheibe|time|griffkraft`,
   "Beine": `
 Kniebeugen|Langhantel|kg|squat back squat
 Frontkniebeugen|Langhantel|kg|front squat
@@ -129,22 +134,27 @@ Wandsitzen|Körpergewicht|time|wall sit
 Wadenheben stehend|Maschine|kg|standing calf raise waden
 Wadenheben sitzend|Maschine|kg|seated calf raise waden
 Wadenheben an der Beinpresse|Maschine|kg|calf press waden
-Wadenheben ohne Gewicht|Körpergewicht|bw|calf raise waden`,
-  "Po": `
-Hip Thrust|Langhantel|kg|glute gesäß hüftheben
-Hip Thrust Maschine|Maschine|kg|glute gesäß
-Glute Bridge|Körpergewicht|bw|brücke gesäß beckenheben
-Einbeinige Glute Bridge|Körpergewicht|bw|brücke gesäß
-Sumo-Kreuzheben|Langhantel|kg|sumo deadlift
-Kabel-Kickbacks|Kabelzug|kg|glute kickback gesäß
-Glute-Kickback-Maschine|Maschine|kg|gesäß
-Abduktorenmaschine|Maschine|kg|abductor außenschenkel
-Hüftabduktion am Kabel|Kabelzug|kg|hip abduction
-Cable Pull-Through|Kabelzug|kg|gesäß
-Donkey Kicks|Körpergewicht|bw|vierfüßler gesäß
-Fire Hydrants|Körpergewicht|bw|vierfüßler gesäß
-Clamshells|Widerstandsband|bw|muschel hüfte
-Seitwärtsgehen mit Band|Widerstandsband|bw|lateral band walk`,
+Wadenheben ohne Gewicht|Körpergewicht|bw|calf raise waden
+Hip Thrust|Langhantel|kg|glute gesäß hüftheben po gesäß
+Hip Thrust Maschine|Maschine|kg|glute gesäß po gesäß
+Glute Bridge|Körpergewicht|bw|brücke gesäß beckenheben po gesäß
+Einbeinige Glute Bridge|Körpergewicht|bw|brücke gesäß po gesäß
+Sumo-Kreuzheben|Langhantel|kg|sumo deadlift po gesäß
+Kabel-Kickbacks|Kabelzug|kg|glute kickback gesäß po gesäß
+Glute-Kickback-Maschine|Maschine|kg|gesäß po gesäß
+Abduktorenmaschine|Maschine|kg|abductor außenschenkel po gesäß
+Hüftabduktion am Kabel|Kabelzug|kg|hip abduction po gesäß
+Cable Pull-Through|Kabelzug|kg|gesäß po gesäß
+Donkey Kicks|Körpergewicht|bw|vierfüßler gesäß po gesäß
+Fire Hydrants|Körpergewicht|bw|vierfüßler gesäß po gesäß
+Clamshells|Widerstandsband|bw|muschel hüfte po gesäß
+Seitwärtsgehen mit Band|Widerstandsband|bw|lateral band walk po gesäß
+Kettlebell Swings|Kettlebell|kg|schwingen ganzkörper
+Thrusters|Langhantel|kg|kniebeuge schulterdrücken ganzkörper
+Umsetzen|Langhantel|kg|clean power clean ganzkörper
+Trap-Bar-Kreuzheben|Trap Bar|kg|hex bar deadlift ganzkörper
+Wall Balls|Medizinball|kg|wandball ganzkörper
+Box Jumps|Körpergewicht|bw|kastensprünge ganzkörper`,
   "Bauch": `
 Crunches|Körpergewicht|bw|bauchpressen
 Sit-ups|Körpergewicht|bw|situps
@@ -166,26 +176,8 @@ Ab Wheel Rollout|Bauchroller|bw|ab roller
 Kabel-Crunches|Kabelzug|kg|cable crunch
 Bauchmaschine|Maschine|kg|ab crunch machine
 Holzhacker am Kabel|Kabelzug|kg|woodchopper
-Pallof Press|Kabelzug|kg|anti rotation core`,
-  "Ganzkörper": `
-Kettlebell Swings|Kettlebell|kg|schwingen
-Kettlebell Clean and Press|Kettlebell|kg|umsetzen
-Kettlebell Snatch|Kettlebell|kg|reißen
-Turkish Get-up|Kettlebell|kg|türkisches aufstehen
-Thrusters|Langhantel|kg|kniebeuge schulterdrücken
-Umsetzen|Langhantel|kg|clean power clean
-Umsetzen und Stoßen|Langhantel|kg|clean and jerk
-Reißen|Langhantel|kg|snatch
-Trap-Bar-Kreuzheben|Trap Bar|kg|hex bar deadlift
-Farmers Walk|Kurzhantel|time|farmers carry griffkraft
-Wall Balls|Medizinball|kg|wandball
-Medizinball-Slams|Medizinball|kg|ball slam
-Burpees|Körpergewicht|bw|hiit
-Box Jumps|Körpergewicht|bw|kastensprünge
-Hampelmänner|Körpergewicht|time|jumping jacks
-Bear Crawl|Körpergewicht|time|bärengang
-Battle Ropes|Seil|time|hiit
-Schlitten schieben|Schlitten|time|sled push`,
+Pallof Press|Kabelzug|kg|anti rotation core
+Medizinball-Slams|Medizinball|kg|ball slam ganzkörper`,
   "Cardio": `
 Laufen|Draußen|cardio|running joggen
 Laufband|Maschine|cardio|treadmill joggen
@@ -198,7 +190,12 @@ Crosstrainer|Maschine|cardio|elliptical ellipsentrainer
 Rudergerät (Ausdauer)|Maschine|cardio|rowing ergometer
 Stairmaster|Maschine|cardio|treppensteiger stepper
 Schwimmen|Wasser|cardio|swimming
-Seilspringen|Springseil|time|jump rope`,
+Seilspringen|Springseil|time|jump rope
+Burpees|Körpergewicht|bw|hiit ganzkörper
+Hampelmänner|Körpergewicht|time|jumping jacks ganzkörper
+Bear Crawl|Körpergewicht|time|bärengang ganzkörper
+Battle Ropes|Seil|time|hiit ganzkörper
+Schlitten schieben|Schlitten|time|sled push ganzkörper`,
   "Dehnen": `
 Hüftbeuger-Dehnung|Körpergewicht|time|stretching hip flexor
 Beinrückseite dehnen|Körpergewicht|time|stretching hamstring

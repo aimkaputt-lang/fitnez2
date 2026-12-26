@@ -40,7 +40,7 @@ function cleanData(d) {
     })),
     sessions: arr(d.sessions).map(cleanSession),
     custom: arr(d.custom).filter(c => str(c.id) && str(c.name)).map(c => ({
-      id: str(c.id), name: str(c.name), cat: CATEGORIES.includes(c.cat) ? c.cat : "Ganzkörper",
+      id: str(c.id), name: str(c.name), cat: CATEGORIES.includes(c.cat) ? c.cat : c.cat === "Unterarme" ? "Bizeps" : "Beine",
       gear: str(c.gear) || "Eigene Übung", type: Object.hasOwn(TYPES, c.type) ? c.type : "kg", tags: "eigene", custom: true
     })),
     active: d.active && typeof d.active === "object" ? cleanSession(d.active) : null,
@@ -165,11 +165,8 @@ const PICTURES = {
   "Schultern": ["front", ["shoulders"], "4 6 192 192"],
   "Bizeps": ["front", ["biceps"], "4 34 192 192"],
   "Trizeps": ["back", ["triceps"], "4 34 192 192"],
-  "Unterarme": ["front", ["forearms"], "4 44 192 192"],
   "Bauch": ["front", ["abs"], "4 44 192 192"],
-  "Beine": ["front", ["quads", "calves"], "0 200 200 200"],
-  "Po": ["back", ["glutes"], "4 130 192 192"],
-  "Ganzkörper": ["front", Object.keys(MUSCLES.front), "-104 -2 408 408"]
+  "Beine": ["front", ["quads", "calves"], "0 200 200 200"]
 };
 const DRAWINGS = {
   add: `<path class="p-line" d="M100 62v76M62 100h76"/>`,
