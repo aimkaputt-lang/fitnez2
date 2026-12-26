@@ -296,6 +296,7 @@ function viewCreate(id) {
 }
 function showPlan(p) {
   $("#plan-body").innerHTML = `<div class="row plan-head">${nameInput(p)}<button class="icon round" data-act="close-plan" aria-label="Schließen">${cross}</button></div>
+    <h2 class="strip-title">Übungen</h2>
     ${carousel(p.items, planPage)}
     ${deletePlan(p)}`;
   if (!planDialog.open) planDialog.showModal();

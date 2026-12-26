@@ -190,7 +190,8 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
 .strip-title { margin: 24px 0 0; }
-.live-page .strip-title + .plan-top { padding-top: 10px; }
+#plan .strip-title { margin: 18px 18px 0; }
+.strip-title + .plan-top, .live-page .strip-title + .plan-top { padding-top: 10px; }
 .live-page .dlg-foot { padding: 0; border: 0; }
 .live-page .dlg-foot .btn { font-size: 14px; color: var(--ink); }
 .live-page .title-input { margin-left: -8px; }
