@@ -7,7 +7,7 @@ const TYPES = {
   cardio: { label: "Strecke und Zeit", w: "km", r: "Min." }
 };
 const $ = s => document.querySelector(s);
-const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), tip = $("#tip");
+const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), menu = $("#menu"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
@@ -249,7 +249,7 @@ function viewTraining() {
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><button class="plan-open" data-act="ask-start" data-id="${esc(p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></button>
-        <a class="icon more" href="${link("plan", p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></a></div>`).join("")}</div>`
+        <button class="icon more" data-act="plan-menu" data-id="${esc(p.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(p.name || "Neues Workout")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`).join("")}</div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
 const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
@@ -297,8 +297,7 @@ function viewCreate(id) {
 function showPlan(p) {
   $("#plan-body").innerHTML = `<div class="row plan-head">${nameInput(p)}<button class="icon round" data-act="close-plan" aria-label="Schließen">${cross}</button></div>
     <h2 class="strip-title">Übungen</h2>
-    ${carousel(p.items, planPage)}
-    <div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
+    ${carousel(p.items, planPage)}`;
   if (!planDialog.open) planDialog.showModal();
 }
 function startCarousel(id, items, first, scrolled) {
@@ -564,6 +563,8 @@ function closeAsk(result) {
   if (askDialog.open) askDialog.close();
   done?.(result);
 }
+menu.addEventListener("close", () => { menu.innerHTML = ""; });
+menu.addEventListener("click", e => { if (e.target === menu) menu.close(); });
 askDialog.addEventListener("close", () => closeAsk(false));
 askDialog.addEventListener("click", e => { if (e.target === askDialog) closeAsk(false); });
 let toastTimer;
@@ -604,9 +605,19 @@ const actions = {
     else return;
     changed(p);
   },
+  "plan-menu"(b) {
+    const r = b.getBoundingClientRect(), id = esc(b.dataset.id);
+    menu.innerHTML = `<button data-act="edit-plan" data-id="${id}">Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">Löschen</button>`;
+    openDialog(menu);
+    const below = r.bottom + menu.offsetHeight + 8 < innerHeight;
+    menu.style.top = (below ? r.bottom : r.top - menu.offsetHeight) + "px";
+    menu.style.left = Math.max(12, r.right - menu.offsetWidth - 6) + "px";
+  },
+  "edit-plan"(b) { menu.close(); go(link("plan", b.dataset.id)); },
   async "delete-plan"(b) {
     const plan = db.plans.find(p => p.id === b.dataset.id);
-    if (!await ask("Workout löschen?", "Deine bisherigen Trainingseinträge bleiben erhalten.", "Löschen")) return;
+    menu.close();
+    if (!await ask(`Workout „${plan.name || "Neues Workout"}“ löschen?`, "Deine bisherigen Trainingseinträge bleiben erhalten.", "Löschen")) return;
     db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
   },
   async "ask-start"(b) {
@@ -842,11 +853,12 @@ addEventListener("hashchange", e => {
   // Ein Workout ohne Namen und Übungen wurde nur angelegt und wieder geschlossen.
   if ((wasPlan || old.startsWith("#/create/")) && !isPlanView(route().view)) { db.plans = db.plans.filter(p => p.name.trim() || p.items.length); save(); }
   if (dialog.open) dialog.close();
+  menu.close();
   closeAsk(false);
   render();
   if (!(isPlan && old === "#/training") && !(wasPlan && route().view === "training")) scrollTo(0, 0);
 });
-addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); closeAsk(false); render(); } });
+addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); menu.close(); closeAsk(false); render(); } });
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "create", "workout"].includes(route().view)) render(); } });
 setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);

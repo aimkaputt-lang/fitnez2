@@ -208,9 +208,12 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .set-add .set-name { text-align: left; }
 .set-add > :not(.set-plus) { opacity: .55; }
 .set-plus { color: var(--accent); font-size: 28px; line-height: 1; }
-#plan .dlg-foot { padding: 0 14px 2px; border-top: 0; }
-#plan .dlg-foot .btn { font-size: 14px; }
+#menu { position: fixed; margin: 0; width: 160px; height: fit-content; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); overflow: hidden; box-shadow: 0 8px 24px #000a; }
+#menu button { min-height: 50px; padding: 0 18px; border: 0; background: none; text-align: left; font-weight: 600; }
+#menu button + button { border-top: 1px solid var(--line); }
+#menu .no { color: var(--danger); }
 dialog::backdrop { background: #0009; }
+#menu::backdrop { background: #0005; }
 .dlg-head { padding: calc(12px + env(safe-area-inset-top)) 16px 0; }
 .dlg-head .clearable { margin-bottom: 8px; }
 .dlg-body { flex: 1; overflow-y: auto; padding: 0 16px 16px; overscroll-behavior: contain; }
