@@ -242,7 +242,7 @@ function viewTraining() {
   const recent = sorted().slice(0, 3);
   return head("Workouts")
     + (db.active ? `<a class="card live" href="#/workout"><span>${esc(db.active.name)} läuft seit ${duration(db.active)}</span><span>Weiter ›</span></a>` : "")
-    + `<div class="cats">
+    + `<h2>Eigene Workouts</h2><div class="cats">
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><button class="plan-open" data-act="ask-start" data-id="${esc(p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></button>
