@@ -290,6 +290,7 @@ const deletePlan = p => `<div class="dlg-foot row"><button class="btn danger ful
 function viewCreate(id) {
   const p = db.plans.find(x => x.id === id);
   return p ? `<header class="row">${nameInput(p)}<a class="btn main" href="#/training">Fertig</a></header>
+    <h2 class="strip-title">Übungen</h2>
     ${carousel(p.items, planPage)}
     ${deletePlan(p)}` : notFound();
 }
