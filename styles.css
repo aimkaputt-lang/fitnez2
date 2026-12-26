@@ -194,7 +194,8 @@ dialog[open] { display: flex; flex-direction: column; }
 #plan .strip-title { margin: 18px 18px 0; }
 .strip-title + .plan-top, .live-page .strip-title + .plan-top { padding-top: 10px; }
 .live-page .dlg-foot { padding: 0; border: 0; }
-.live-page .dlg-foot .btn { font-size: 14px; color: var(--ink); }
+.live-page .dlg-foot .btn { font-size: 14px; }
+.plan-page .btn.danger, [data-act=discard].btn { color: var(--ink); }
 .live-page .title-input { margin-left: -8px; }
 .live-head h1 { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-head .grow { min-width: 0; }
@@ -206,7 +207,7 @@ dialog[open] { display: flex; flex-direction: column; }
 .set-add > :not(.set-plus) { opacity: .55; }
 .set-plus { color: var(--accent); font-size: 28px; line-height: 1; }
 #plan .dlg-foot { padding: 0 14px 2px; border-top: 0; }
-#plan .dlg-foot .btn { font-size: 14px; color: var(--ink); }
+#plan .dlg-foot .btn { font-size: 14px; }
 dialog::backdrop { background: #0009; }
 .dlg-head { padding: calc(12px + env(safe-area-inset-top)) 16px 0; }
 .dlg-head .clearable { margin-bottom: 8px; }
