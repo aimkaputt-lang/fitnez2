@@ -732,8 +732,18 @@ function parseInput(value) {
 /* ---------- Ereignisse ---------- */
 document.addEventListener("click", e => {
   const b = e.target.closest("[data-act]");
+  flash(e.target.closest("button, a, input, select, label.btn"));
   if (b && !b.disabled) actions[b.dataset.act](b);
 });
+// Hellt das angetippte Element kurz auf.
+function flash(el) {
+  if (!el || el.disabled) return;
+  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
+  const tile = el.matches(".plan-open") && el.closest(".plan-tile");
+  for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
+}
+// Safari wendet :active nur an, wenn die Seite auf Berührungen hört.
+document.addEventListener("touchstart", () => {}, { passive: true });
 document.addEventListener("input", e => {
   const el = e.target, d = el.dataset;
   if ("search" in d) { listQuery = el.value; $("#results").innerHTML = listResults(); }
