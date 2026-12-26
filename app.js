@@ -285,10 +285,18 @@ const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
 const emptyStrip = `<span class="ghost"></span>`.repeat(4);
 const carousel = (items, page) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("") || emptyStrip}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button></div></div>
     <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || `<section class="plan-page"></section>`}</div>`;
-function showPlan(p) {
-  $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">${cross}</button></div>
+const nameInput = p => `<input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done">`;
+const deletePlan = p => `<div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
+function viewCreate(id) {
+  const p = db.plans.find(x => x.id === id);
+  return p ? `<header class="row">${nameInput(p)}<a class="btn main" href="#/training">Fertig</a></header>
     ${carousel(p.items, planPage)}
-    <div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
+    ${deletePlan(p)}` : notFound();
+}
+function showPlan(p) {
+  $("#plan-body").innerHTML = `<div class="row plan-head">${nameInput(p)}<button class="icon round" data-act="close-plan" aria-label="Schließen">${cross}</button></div>
+    ${carousel(p.items, planPage)}
+    ${deletePlan(p)}`;
   if (!planDialog.open) planDialog.showModal();
 }
 function startCarousel(id, items, first, scrolled) {
@@ -486,16 +494,17 @@ function viewData() {
 }
 const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag existiert nicht mehr.</p>`;
 
+const isPlanView = view => view === "plan" || view === "create";
 function render() {
-  const { view, id } = route(), plan = view === "plan" && db.plans.find(p => p.id === id);
-  const views = { training: viewTraining, plan: plan ? viewTraining : notFound, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
+  const { view, id } = route(), found = db.plans.find(p => p.id === id), plan = view === "plan" && found, created = view === "create" && found;
+  const views = { training: viewTraining, plan: plan ? viewTraining : notFound, create: viewCreate, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
   const scrolled = document.querySelectorAll(".plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active;
-  main.classList.toggle("live-page", !!live);
+  main.classList.toggle("live-page", !!(live || created));
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
   if (plan) showPlan(plan);
   else { if (planDialog.open) planDialog.close(); $("#plan-body").innerHTML = ""; }
-  if (plan) startCarousel(plan.id, plan.items, 0, scrolled);
+  if (plan || created) startCarousel(found.id, found.items, 0, scrolled);
   if (live) startCarousel(live.id, live.items, live.items.findIndex(it => !itemDone(it)), scrolled);
   if (view === "training") planId = "";
   const tab = { stats: "stats", session: "stats", data: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
@@ -562,7 +571,7 @@ function toast(text) {
 function target() {
   const { view, id } = route();
   if (view === "workout") return db.active;
-  return (view === "plan" ? db.plans : view === "session" ? db.sessions : []).find(x => x.id === id);
+  return (isPlanView(view) ? db.plans : view === "session" ? db.sessions : []).find(x => x.id === id);
 }
 function changed(obj, rerender = true) { if (obj) obj.updated = Date.now(); save(); if (rerender) render(); }
 const newSets = n => Array.from({ length: n }, () => ({ w: null, r: null, done: false }));
@@ -571,7 +580,7 @@ const newItem = (id, sets) => ({ ex: id, name: exercise(id).name, sets });
 const actions = {
   "new-plan"() {
     const p = { id: uid(), name: "", updated: Date.now(), items: [] };
-    db.plans.push(p); save(); go(link("plan", p.id));
+    db.plans.push(p); save(); go(link("create", p.id));
   },
   "close-plan"() { planDialog.close(); },
   "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
@@ -667,7 +676,7 @@ const actions = {
     updatePicker(true);
   },
   "add-picked"() {
-    const t = target(), plan = route().view === "plan";
+    const t = target(), plan = isPlanView(route().view);
     planAt = t.items.length;
     t.items.push(...picker.picked.map(id => {
       const n = exercise(id).type === "cardio" ? 1 : 3;
@@ -742,7 +751,19 @@ function flash(el) {
   for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
 }
 // Safari wendet :active nur an, wenn die Seite auf Berührungen hört.
-document.addEventListener("touchstart", () => {}, { passive: true });
+let touch = null;
+document.addEventListener("touchstart", e => { touch = e.touches[0]; }, { passive: true });
+// Safari scrollt sonst die Seite hinter einem offenen Pop-up.
+document.addEventListener("touchmove", e => {
+  const d = [...document.querySelectorAll("dialog[open]")].pop();
+  if (!d || !touch || e.touches.length > 1 || !e.cancelable || (e.target === document.activeElement && e.target.matches("input"))) return;
+  const t = e.touches[0], sideways = Math.abs(t.clientX - touch.clientX) > Math.abs(t.clientY - touch.clientY);
+  for (let el = e.target; el && d.contains(el); el = el.parentElement) {
+    const style = getComputedStyle(el);
+    if (sideways ? el.scrollWidth > el.clientWidth && style.overflowX === "auto" : el.scrollHeight > el.clientHeight && style.overflowY === "auto") return;
+  }
+  e.preventDefault();
+}, { passive: false });
 document.addEventListener("input", e => {
   const el = e.target, d = el.dataset;
   if ("search" in d) { listQuery = el.value; $("#results").innerHTML = listResults(); }
@@ -809,7 +830,7 @@ addEventListener("hashchange", e => {
   if (route().view === "exercise" && !old.startsWith("#/exercise/")) cameFrom = /^#\/(exercises|category)/.test(old) ? "" : old;
   const wasPlan = old.startsWith("#/plan/"), isPlan = route().view === "plan";
   // Ein Workout ohne Namen und Übungen wurde nur angelegt und wieder geschlossen.
-  if (wasPlan && !isPlan) { db.plans = db.plans.filter(p => p.name.trim() || p.items.length); save(); }
+  if ((wasPlan || old.startsWith("#/create/")) && !isPlanView(route().view)) { db.plans = db.plans.filter(p => p.name.trim() || p.items.length); save(); }
   if (dialog.open) dialog.close();
   closeAsk(false);
   render();
@@ -817,7 +838,7 @@ addEventListener("hashchange", e => {
 });
 addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); closeAsk(false); render(); } });
 let lastWidth = innerWidth;
-addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "workout"].includes(route().view)) render(); } });
+addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "create", "workout"].includes(route().view)) render(); } });
 setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);
 
 render();
