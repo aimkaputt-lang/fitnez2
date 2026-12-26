@@ -170,15 +170,27 @@ const PICTURES = {
 };
 const DRAWINGS = {
   add: `<path class="p-line" d="M100 62v76M62 100h76"/>`,
+  play: `<path class="p-on" d="M74 58Q74 48 83 53L146 92Q154 100 146 108L83 147Q74 152 74 142Z"/>`,
   all: `<g transform="rotate(-40 100 100)"><rect class="p-body" x="60" y="93" width="80" height="14" rx="4"/><path class="p-on" d="M46 58h14q5 0 5 5v74q0 5-5 5H46q-5 0-5-5V63q0-5 5-5zM140 58h14q5 0 5 5v74q0 5-5 5h-14q-5 0-5-5V63q0-5 5-5z"/><path class="p-body" d="M27 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5zM167 74h6q5 0 5 5v42q0 5-5 5h-6q-5 0-5-5V79q0-5 5-5z"/></g>`,
   "Cardio": `<path class="p-on" d="M100 168C62 140 32 114 32 80C32 56 50 40 70 40C83 40 94 47 100 58C106 47 117 40 130 40C150 40 168 56 168 80C168 114 138 140 100 168Z"/><path class="p-pulse" d="M20 100H70L82 76L100 128L114 92L120 100H180"/>`,
   "Dehnen": `<g class="p-limb"><path d="M52 146L64 92"/><path class="p-limb-on" d="M56 148H160"/><path d="M160 148V128"/><path class="p-arm" d="M66 94L108 116L150 128"/></g><circle class="p-body" cx="82" cy="62" r="17"/>`
 };
 function picture(name) {
   if (DRAWINGS[name]) return `<svg class="pic" viewBox="0 0 200 200" aria-hidden="true">${DRAWINGS[name]}</svg>`;
-  const [side, on, box] = PICTURES[name];
+  return bodyPicture(...PICTURES[name]);
+}
+function bodyPicture(side, on, box) {
   const half = `<path class="p-body" d="${SILHOUETTE}"/>` + Object.entries(MUSCLES[side]).map(([k, d]) => `<path class="${on.includes(k) ? "p-on" : "p-muscle"}" d="${d}"/>`).join("");
   return `<svg class="pic" viewBox="${box}" aria-hidden="true"><ellipse class="p-body" cx="100" cy="30" rx="16" ry="21"/><g>${half}</g><g transform="matrix(-1 0 0 1 200 0)">${half}</g></svg>`;
+}
+// Zeigt die Körperseite, zu der die meisten Übungen des Workouts gehören.
+function planPicture(plan) {
+  const all = plan.items.map(i => exercise(i.ex).cat), cats = all.filter(c => PICTURES[c]);
+  if (!cats.length) return picture(DRAWINGS[all[0]] ? all[0] : "all");
+  const back = cats.filter(c => PICTURES[c][0] === "back").length, side = back * 2 > cats.length ? "back" : "front";
+  const shown = [...new Set(cats)].filter(c => PICTURES[c][0] === side);
+  if (shown.length === 1) return picture(shown[0]);
+  return bodyPicture(side, shown.flatMap(c => PICTURES[c][1]), shown.includes("Beine") ? "-100 4 396 396" : "4 20 192 192");
 }
 
 /* ---------- Übungsbilder ---------- */
@@ -221,12 +233,11 @@ function viewTraining() {
   const recent = sorted().slice(0, 3);
   return head("Workouts")
     + (db.active ? `<a class="card live" href="#/workout"><span>${esc(db.active.name)} läuft seit ${duration(db.active)}</span><span>Weiter ›</span></a>` : "")
-    + (db.plans.length ? `<div class="grid">${db.plans.map(p => `<section class="card">
-        <div class="row"><h3 class="grow">${esc(p.name || "Neues Workout")}</h3><a class="btn" href="${link("plan", p.id)}">Bearbeiten</a></div>
-        <p class="muted">${p.items.map(i => esc(exercise(i.ex).name)).join(", ") || "Noch keine Übungen"}</p>
-        <button class="btn main full actions" data-act="start" data-id="${esc(p.id)}" ${p.items.length ? "" : "disabled"}>Starten</button>
-      </section>`).join("")}</div>` : "")
-    + `<div class="row wrap actions"><button class="btn grow ${db.plans.length ? "" : "main"}" data-act="new-plan">Workout erstellen</button><button class="btn grow" data-act="start">Ohne Vorlage starten</button></div>`
+    + `<div class="cats">
+      <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
+      <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
+      ${db.plans.map(p => `<div class="cat-tile plan-tile"><a href="${link("plan", p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></a>
+        <button class="btn main full" data-act="start" data-id="${esc(p.id)}" aria-label="${esc(p.name || "Neues Workout")} starten" ${p.items.length ? "" : "disabled"}>Starten</button></div>`).join("")}</div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
 const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
