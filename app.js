@@ -270,11 +270,10 @@ function planPage(it, i) {
 function showPlan(p) {
   if (planId !== p.id) { planId = p.id; planAt = 0; }
   planAt = Math.max(0, Math.min(planAt, p.items.length - 1));
-  const id = `data-id="${esc(p.id)}"`, n = p.items.length;
   $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">✕</button></div>
     <div class="row plan-top"><div class="strip">${p.items.map((it, i) => `<button data-act="show-item" data-i="${i}" aria-label="${esc(exercise(it.ex).name)}" title="Gedrückt halten zum Verschieben">${thumb(exercise(it.ex))}</button>`).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
     <div class="plan-pages">${p.items.map((it, i) => planPage(it, i)).join("") || `<p class="muted center plan-page">Tippe oben auf das Plus, um Übungen hinzuzufügen.</p>`}</div>
-    <div class="dlg-foot row"><button class="btn danger" data-act="delete-plan" ${id}>Löschen</button><button class="btn main grow" data-act="start" ${id} ${n ? "" : "disabled"}>Workout starten</button></div>`;
+    <div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
   if (!planDialog.open) planDialog.showModal();
   const pages = $(".plan-pages");
   pages.scrollLeft = planAt * pages.clientWidth;
