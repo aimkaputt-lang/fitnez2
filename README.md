@@ -20,7 +20,7 @@ Workout-App für iPhone, iPad und Android. Läuft im Browser, lässt sich zum Ho
 
 ## Daten
 
-Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt keinen automatischen Abgleich zwischen iPhone und iPad. Unter **Daten** lässt sich eine Sicherung speichern und auf einem anderen Gerät einlesen. Wird die App vom Home-Bildschirm gelöscht, sind auch ihre Daten weg.
+Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt keinen automatischen Abgleich zwischen iPhone und iPad. Unter **Statistik > Daten** lässt sich eine Sicherung speichern und auf einem anderen Gerät einlesen. Wird die App vom Home-Bildschirm gelöscht, sind auch ihre Daten weg.
 
 ## Lokal starten
 

@@ -219,7 +219,7 @@ const dataLink = `<a class="btn" href="#/data">Daten</a>`;
 
 function viewTraining() {
   const recent = sorted().slice(0, 3);
-  return head("Workouts", dataLink)
+  return head("Workouts")
     + (db.active ? `<a class="card live" href="#/workout"><span>${esc(db.active.name)} läuft seit ${duration(db.active)}</span><span>Weiter ›</span></a>` : "")
     + (db.plans.length ? `<div class="grid">${db.plans.map(p => `<section class="card">
         <div class="row"><h3 class="grow">${esc(p.name || "Neues Workout")}</h3><a class="btn" href="${link("plan", p.id)}">Bearbeiten</a></div>
@@ -360,7 +360,7 @@ function viewExercise(id) {
     ${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`;
 }
 function viewData() {
-  return back("#/training", "Workouts") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in „Dateien“ oder iCloud Drive.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
+  return back("#/stats", "Statistik") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in „Dateien“ oder iCloud Drive.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
     <section class="card"><h3>Sicherung einlesen</h3><p class="muted">So überträgst du Daten auf ein anderes Gerät. Vorhandene Einträge bleiben erhalten. Gibt es einen Eintrag doppelt, gilt die neuere Fassung.</p><label class="btn full actions">Datei auswählen<input type="file" accept=".json,application/json" data-import hidden></label></section></div>
     <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Bilder, Muskelangaben und Grundlage der Anleitungen: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
 }
@@ -371,7 +371,7 @@ function render() {
   const views = { training: viewTraining, plan: viewPlan, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
-  const tab = { stats: "stats", session: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
+  const tab = { stats: "stats", session: "stats", data: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#/" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
 }
 
