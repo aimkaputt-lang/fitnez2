@@ -9,7 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), menu = $("#menu"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
+const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -233,7 +233,7 @@ function instructions(ex) {
 }
 
 /* ---------- Ansichten ---------- */
-let range = 30, chosenExercise = "", listQuery = "", listCat = "", listHash = "#/exercises", cameFrom = "";
+let range = 30, chosenExercise = "", listQuery = "", listCat = "", listHash = "#/exercises", cameFrom = "", sessionBack = "#/stats";
 const TILE_ORDER = ["Rücken", "Brust", ...CATEGORIES.filter(c => c !== "Rücken" && c !== "Brust")];
 const route = () => { const [, view = "training", id = ""] = location.hash.split("/"); return { view: view || "training", id: safeDecode(id) }; };
 function safeDecode(s) { try { return decodeURIComponent(s); } catch { return ""; } }
@@ -262,14 +262,9 @@ function viewTraining() {
 }
 const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
 
-function itemHead(i, ex, tail) {
-  return `<div class="row"><a class="grow row item-link" href="${link("exercise", ex.id)}" aria-label="${esc(ex.name)}: Anleitung ansehen">${thumb(ex)}<span class="grow"><h3>${esc(ex.name)}</h3><span class="muted">${esc(ex.gear)}</span></span></a>
-    <button class="icon" data-act="remove-item" data-i="${i}" aria-label="${esc(ex.name)} entfernen">${cross}</button></div>${tail}`;
-}
-const moveButtons = (i, n, ex) => `<button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${esc(ex.name)} nach oben" ${i ? "" : "disabled"}>↑</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${esc(ex.name)} nach unten" ${i < n - 1 ? "" : "disabled"}>↓</button>`;
 let planId = "", planAt = 0, sortedAt = 0;
 const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row ${cells.cls || ""}" ${attrs}><span class="set-no">${cells.no}</span>${cells.id ? `<a class="set-name" href="${link("exercise", cells.id)}"><span>${name}</span></a>` : `<span class="set-name"><span>${name}</span></span>`}${cells.rest}</${tag}>`;
-const setHead = t => `<div class="set-row set-head"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
+const setHead = (t, cls = "") => `<div class="set-row set-head ${cls}"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
 const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
@@ -292,7 +287,7 @@ function livePage(it, i, start) {
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
 const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
-const carousel = (items, page) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("")}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button></div></div>
+const carousel = (items, page, edit = true) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${edit && itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("")}</div>${edit ? `<button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button>` : ""}</div></div>
     <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || `<section class="plan-page"></section>`}</div>`;
 const nameInput = p => `<input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done">`;
 function viewCreate(id) {
@@ -316,7 +311,7 @@ function startCarousel(id, items, first, scrolled) {
   pages.scrollLeft = planAt * pages.clientWidth;
   if (same) pages.children[planAt].scrollTop = scrolled;
   markItem("instant");
-  sortable($(".strip"));
+  if ($(".strip-add")) sortable($(".strip"));
   pages.addEventListener("scroll", () => {
     const at = Math.round(pages.scrollLeft / pages.clientWidth);
     if (at !== planAt && pages.children[at]) { planAt = at; markItem("smooth"); }
@@ -390,18 +385,6 @@ function placeholders(item, start) {
     return { w: set.tw ?? prev?.w ?? null, r: set.tr ?? prev?.r ?? null };
   });
 }
-function editor(s) {
-  return `<div class="grid">${s.items.map((it, i) => {
-    const ex = exercise(it.ex, it.name), t = TYPES[ex.type], ph = placeholders(it, s.start), last = historyOf(it.ex, s.start)[0];
-    return `<section class="card">${itemHead(i, ex, `
-      ${last ? `<p class="muted">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : ""}
-      <table class="sets"><thead><tr><th class="n">Satz</th><th>${t.w}</th><th>${t.r}</th><th class="b">Fertig</th></tr></thead><tbody>${it.sets.map((x, k) => `<tr class="${x.done ? "done" : ""}">
-        <td class="n">${k + 1}</td>
-        ${["w", "r"].map(f => `<td><input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${esc(ex.name)}, Satz ${k + 1}, ${t[f]}"></td>`).join("")}
-        <td class="b"><button class="check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button></td></tr>`).join("")}</tbody></table>
-      <div class="row actions"><button class="btn grow" data-act="add-set" data-i="${i}">${plus}Satz</button><button class="btn grow" data-act="del-set" data-i="${i}" ${it.sets.length > 1 ? "" : "disabled"}>${minus}Satz</button>${moveButtons(i, s.items.length, ex)}</div>`)}</section>`;
-  }).join("")}</div><button class="btn full actions" data-act="pick">Übungen hinzufügen</button>`;
-}
 function refreshRow(row, t, i, s) {
   row.classList.toggle("done", s.done); row.querySelector(".check").setAttribute("aria-pressed", s.done);
   document.querySelectorAll(".strip button")[i].classList.toggle("all-done", itemDone(t.items[i]));
@@ -415,15 +398,18 @@ function viewWorkout() {
     ${carousel(s.items, (it, i) => livePage(it, i, s.start))}
     <div class="dlg-foot row"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
 }
+// Abgeschlossene Workouts sind nur zum Ansehen.
+const doneItems = s => s.items.map(it => ({ ...it, sets: validSets(it) })).filter(it => it.sets.length);
+function donePage(it) {
+  const ex = exercise(it.ex, it.name), t = TYPES[ex.type];
+  return setHead(t, "view") + it.sets.map((x, k) => setRow({ id: ex.missing ? "" : ex.id, cls: "view", no: k + 1, rest: ["w", "r"].map(f => `<span class="set-value">${inputNum(x[f]) || "–"}</span>`).join("") }, esc(ex.name))).join("");
+}
 function viewSession(id) {
   const s = db.sessions.find(x => x.id === id);
   if (!s) return notFound();
-  const d = new Date(s.start), local = new Date(s.start - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-  return back("#/stats", "Statistik") + `<header class="head"><div><h1>${esc(s.name)}</h1><span class="muted">${duration(s)}, ${setCount(s)} Sätze${volume(s) ? `, ${fmt(volume(s), 0)} kg bewegt` : ""}</span></div></header>
-    <label class="block">Datum und Uhrzeit<input class="field" type="datetime-local" data-date value="${local}"></label>
-    ${editor(s)}
-    <button class="btn full actions" data-act="to-plan">Als neue Vorlage speichern</button>
-    <button class="btn danger full actions" data-act="delete-session">Eintrag löschen</button>`;
+  const n = setCount(s), time = new Date(s.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  return `<header class="row live-head"><a class="icon" href="${sessionBack}" aria-label="Zurück">‹</a><div class="grow"><h1>${esc(s.name)}</h1><span class="muted">${day(s.start)}, ${time} Uhr<br>${duration(s)}, ${n} ${n === 1 ? "Satz" : "Sätze"}${volume(s) ? `, ${fmt(volume(s), 0)} kg` : ""}</span></div><button class="icon round more" data-act="session-menu" data-id="${esc(s.id)}" data-full aria-haspopup="menu" aria-label="Optionen">${dots}</button></header>
+    ${carousel(doneItems(s), donePage, false)}`;
 }
 
 function viewStats() {
@@ -509,14 +495,15 @@ const isPlanView = view => view === "plan" || view === "create";
 function render() {
   const { view, id } = route(), found = db.plans.find(p => p.id === id), plan = view === "plan" && found, created = view === "create" && found;
   const views = { training: viewTraining, plan: plan ? viewTraining : notFound, create: viewCreate, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
-  const scrolled = document.querySelectorAll(".plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active;
-  main.classList.toggle("live-page", !!(live || created));
+  const scrolled = document.querySelectorAll(".plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active, session = view === "session" && db.sessions.find(s => s.id === id);
+  main.classList.toggle("live-page", !!(live || created || session));
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
   if (plan) showPlan(plan);
   else { if (planDialog.open) planDialog.close(); $("#plan-body").innerHTML = ""; }
   if (plan || created) startCarousel(found.id, found.items, 0, scrolled);
   if (live) startCarousel(live.id, live.items, live.items.findIndex(it => !itemDone(it)), scrolled);
+  if (session) startCarousel(session.id, doneItems(session), 0, scrolled);
   if (view === "training") planId = "";
   const tab = { stats: "stats", session: "stats", data: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#/" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -595,7 +582,7 @@ function toast(text) {
 function target() {
   const { view, id } = route();
   if (view === "workout") return db.active;
-  return (isPlanView(view) ? db.plans : view === "session" ? db.sessions : []).find(x => x.id === id);
+  return isPlanView(view) ? db.plans.find(x => x.id === id) : undefined;
 }
 function changed(obj, rerender = true) { if (obj) obj.updated = Date.now(); save(); if (rerender) render(); }
 const newSets = n => Array.from({ length: n }, () => ({ w: null, r: null, done: false }));
@@ -630,7 +617,10 @@ const actions = {
     $("#recent").hidden = close; b.setAttribute("aria-expanded", !close);
     try { localStorage.setItem(RECENT_KEY, close ? "1" : "0"); } catch {}
   },
-  "session-menu"(b) { openMenu(b, `<button data-act="to-plan" data-id="${esc(b.dataset.id)}">Als Workout hinzufügen</button>`); },
+  "session-menu"(b) {
+    const id = esc(b.dataset.id);
+    openMenu(b, `<button data-act="to-plan" data-id="${id}">Als Workout hinzufügen</button>` + ("full" in b.dataset ? `<button class="no" data-act="delete-session" data-id="${id}">Löschen</button>` : ""));
+  },
   "edit-plan"(b) { menu.close(); go(link("plan", b.dataset.id)); },
   async "delete-plan"(b) {
     const plan = db.plans.find(p => p.id === b.dataset.id);
@@ -668,20 +658,18 @@ const actions = {
     if (!await ask("Workout verwerfen?", "Alle Eingaben gehen verloren.", "Verwerfen")) return;
     db.active = null; save(); go("#/training");
   },
-  async "delete-session"() {
+  async "delete-session"(b) {
+    const { id } = b.dataset;
+    menu.close();
     if (!await ask("Eintrag löschen?", "Das lässt sich nicht rückgängig machen.", "Löschen")) return;
-    db.sessions = db.sessions.filter(s => s !== target()); save(); go("#/stats");
+    db.sessions = db.sessions.filter(s => s.id !== id); save(); go(sessionBack);
   },
   "to-plan"(b) {
-    const s = b.dataset.id ? db.sessions.find(x => x.id === b.dataset.id) : target();
+    const s = db.sessions.find(x => x.id === b.dataset.id);
     menu.close();
     const p = { id: uid(), name: s.free ? "" : s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i) })) };
     s.free = false; s.updated = Date.now();
     db.plans.push(p); save(); go(link("plan", p.id));
-  },
-  move(b) {
-    const t = target(), i = +b.dataset.i, j = i + +b.dataset.by;
-    [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; changed(t);
   },
   async "remove-item"(b) {
     const t = target(), it = t.items[+b.dataset.i];
@@ -707,7 +695,6 @@ const actions = {
     }
     s.done = !s.done;
     const row = b.closest(".set-row");
-    if (!row) return changed(t);
     for (const f of ["w", "r"]) row.querySelector(`[data-f="${f}"]`).value = inputNum(s[f]);
     changed(t, false); refreshRow(row, t, i, s);
   },
@@ -825,10 +812,8 @@ document.addEventListener("input", e => {
     s[d.f] = parseInput(el.value);
     if (s.done && !hasData(s, exercise(t.items[+d.i].ex).type)) {
       s.done = false;
-      const row = el.closest("tr");
-      if (row) { row.classList.remove("done"); row.querySelector(".check").setAttribute("aria-pressed", "false"); }
     }
-    if (el.closest(".set-row")) refreshRow(el.closest(".set-row"), t, +d.i, s);
+    refreshRow(el.closest(".set-row"), t, +d.i, s);
     changed(t, false);
   }
 });
@@ -837,12 +822,7 @@ document.addEventListener("change", e => {
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
   else if ("progress" in d) { chosenExercise = el.value; render(); }
-  else if ("date" in d) {
-    const s = target(), t = new Date(el.value).getTime();
-    if (!Number.isFinite(t) || t > Date.now()) { toast("Bitte ein Datum wählen, das nicht in der Zukunft liegt."); return render(); }
-    if (s.end) s.end += t - s.start;
-    s.start = t; changed(s);
-  } else if ("import" in d && el.files[0]) importFile(el.files[0]);
+  else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
 document.addEventListener("submit", e => {
   if (!e.target.matches("[data-new-ex]")) return;
@@ -870,6 +850,7 @@ addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
 addEventListener("hashchange", e => {
   const old = new URL(e.oldURL).hash || "#/training";
   if (route().view === "exercise" && !old.startsWith("#/exercise/")) cameFrom = /^#\/(exercises|category)/.test(old) ? "" : old;
+  if (route().view === "session" && !(old.startsWith("#/exercise/") && cameFrom === location.hash)) sessionBack = /^#\/($|training|workout)/.test(old) ? "#/training" : "#/stats";
   const wasPlan = old.startsWith("#/plan/"), isPlan = route().view === "plan";
   // Ein Workout ohne Namen und Übungen wurde nur angelegt und wieder geschlossen.
   if ((wasPlan || old.startsWith("#/create/")) && !isPlanView(route().view)) { db.plans = db.plans.filter(p => p.name.trim() || p.items.length); save(); }
