@@ -4,7 +4,7 @@ Workout-App für iPhone, iPad und Android. Läuft im Browser, lässt sich zum Ho
 
 - **Workouts:** Vorlagen mit Übungen erstellen, starten, Gewicht und Wiederholungen eintragen
 - **Statistik:** letzte Workouts, bewegtes Gewicht, Fortschritt pro Übung
-- **Übungen:** Kacheln mit Körperbild je Bereich, mit Suche, eigene Übungen möglich
+- **Übungen:** Kacheln mit Körperbild je Bereich, mit Suche, Bildern der Ausführung und Anleitung, eigene Übungen möglich
 
 ## Auf GitHub Pages veröffentlichen
 
@@ -25,3 +25,7 @@ Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt k
 ## Lokal starten
 
 `python3 -m http.server` im Projektordner, dann http://localhost:8000 öffnen.
+
+## Bilder und Übungstexte
+
+Exercise data by [RepDB](https://repdb.co). Die Bilder und die meisten Anleitungen stammen aus der kostenlosen Fassung von RepDB. Bedingungen: [images/LICENSE.md](images/LICENSE.md). Der Quellenhinweis muss in der App (Seite „Daten“) stehen bleiben.

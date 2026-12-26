@@ -2,13 +2,13 @@
   color-scheme: light dark;
   --bg: #f5f4f1; --card: #ffffff; --soft: #eceae5; --line: #dedbd4;
   --ink: #1b1b1d; --muted: #676460;
-  --accent: #c2410c; --on-accent: #ffffff; --tint: #fbe9e0; --danger: #b3261e; --chart: #c2410c; --body: #d3cfc7; --muscle: #c3beb5;
+  --accent: #c2410c; --on-accent: #ffffff; --tint: #fbe9e0; --danger: #b3261e; --chart: #c2410c; --photo: #dcf0fb; --body: #d3cfc7; --muscle: #c3beb5;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --bg: #141416; --card: #1f1f22; --soft: #2b2b2f; --line: #37373c;
     --ink: #f3f2ef; --muted: #a9a7a2;
-    --accent: #f97a3d; --on-accent: #1a0d05; --tint: #3a2419; --danger: #ff8a80; --chart: #e5622a; --body: #4a4a50; --muscle: #5a5a61;
+    --accent: #f97a3d; --on-accent: #1a0d05; --tint: #3a2419; --danger: #ff8a80; --chart: #e5622a; --photo: #2b2b2f; --body: #4a4a50; --muscle: #5a5a61;
   }
 }
 * { box-sizing: border-box; }
@@ -90,6 +90,31 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .p-limb { stroke: var(--body); stroke-width: 24; }
 .p-limb .p-limb-on { stroke: var(--chart); }
 .p-limb .p-arm { stroke: var(--muscle); stroke-width: 13; }
+.thumb { flex: none; display: flex; align-items: center; justify-content: center; width: 56px; height: 56px; border-radius: 12px; overflow: hidden; background: var(--photo); }
+.thumb img { width: 100%; height: 100%; object-fit: cover; }
+.thumb .pic { width: 88%; }
+.item-link { color: inherit; text-decoration: none; gap: 12px; }
+.bottom { align-items: flex-end; }
+.bottom .icon { margin-bottom: 13px; }
+.ex-list { display: grid; gap: 12px; background: none; border: 0; border-radius: 0; overflow: visible; }
+.ex-list li { border: 1px solid var(--line) !important; border-radius: 20px; overflow: hidden; background: var(--card); }
+.ex-list .item { height: 100%; min-height: 96px; padding: 0 16px 0 0; gap: 14px; }
+.ex-list .thumb { align-self: stretch; width: 96px; height: auto; min-height: 96px; border-radius: 0; border-right: 1px solid var(--line); }
+.ex-list b { font-size: 18px; line-height: 1.25; }
+.bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 14px; text-align: center; }
+.bar h1 { font-size: 24px; }
+.bar .icon { font-size: 30px; color: var(--accent); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.center { text-align: center; }
+.demo { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 440px; margin: 0 auto; padding: 0; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--photo); }
+.demo img { width: 100%; height: 100%; object-fit: cover; }
+.moving img + img { position: absolute; inset: 0; animation: move 3s infinite; }
+.paused img { animation-play-state: paused !important; }
+@keyframes move { 0%, 38% { opacity: 0; } 50%, 88% { opacity: 1; } 100% { opacity: 0; } }
+.split { display: grid; gap: 14px; }
+.guide h3 { margin-top: 18px; }
+.guide ol, .guide ul { margin: 8px 0 14px; padding-left: 22px; }
+.guide li { margin: 6px 0; }
 .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
 .tile strong { display: block; font-size: 27px; line-height: 1.2; letter-spacing: -.02em; }
 .chart { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; }
@@ -117,8 +142,16 @@ dialog::backdrop { background: #0009; }
   body { padding-left: calc(104px + env(safe-area-inset-left)); }
   main { padding: calc(28px + env(safe-area-inset-top)) 28px 60px; }
   .grid { grid-template-columns: 1fr 1fr; align-items: start; }
+  .ex-list { grid-template-columns: 1fr 1fr; }
+  .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
   .tiles, .cats { grid-template-columns: repeat(4, 1fr); }
   dialog { height: min(820px, 92dvh); border-radius: 20px; }
   .dlg-head { padding-top: 16px; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; }
+  .moving { aspect-ratio: 2; }
+  .moving + p { display: none; }
+  .moving img { width: 50%; height: auto; }
+  .moving img + img { position: static; animation: none; }
+}

@@ -91,7 +91,7 @@ Hammercurls am Seil|Kabelzug|kg|rope hammer curl
 Bizepsmaschine|Maschine|kg|bicep curl machine
 Band-Curls|Widerstandsband|bw|band curl
 Handgelenk-Curls|Langhantel|kg|wrist curl unterarme
-Reverse Handgelenk-Curls|Langhantel|kg|reverse wrist curl unterarme
+Reverse Handgelenk-Curls|Kurzhantel|kg|reverse wrist curl unterarme
 Reverse Curls|SZ-Stange|kg|unterarm obergriff unterarme
 Plate Pinch|Hantelscheibe|time|griffkraft unterarme`,
   "Trizeps": `

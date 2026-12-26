@@ -181,8 +181,30 @@ function picture(name) {
   return `<svg class="pic" viewBox="${box}" aria-hidden="true"><ellipse class="p-body" cx="100" cy="30" rx="16" ry="21"/><g>${half}</g><g transform="matrix(-1 0 0 1 200 0)">${half}</g></svg>`;
 }
 
+/* ---------- Übungsbilder ---------- */
+const imageUrl = name => `images/${name}.webp`;
+const guideOf = ex => GUIDE[ex.id] || { img: [], main: ex.cat ? [ex.cat] : [], also: [], text: "", steps: [], tips: [] };
+const regions = ex => [...guideOf(ex).main, ...guideOf(ex).also].slice(0, 3).join(", ") || ex.gear;
+const thumb = ex => {
+  const [first] = guideOf(ex).img;
+  return `<span class="thumb">${first ? `<img src="${imageUrl(first)}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ex.cat ? picture(ex.cat) : ""}</span>`;
+};
+function demo(ex) {
+  const { img } = guideOf(ex);
+  if (!img.length) return ex.cat ? `<div class="demo">${picture(ex.cat)}</div><p class="muted center">${ex.custom ? "Eigene Übung, daher ohne Bild der Ausführung" : "Für diese Übung gibt es noch kein Bild der Ausführung"}</p>` : "";
+  if (img.length === 1) return `<div class="demo"><img src="${imageUrl(img[0])}" alt="${esc(ex.name)}" width="400" height="400"></div>`;
+  return `<button class="demo moving" data-act="pause" aria-label="Bewegung anhalten oder fortsetzen">${img.map((n, i) => `<img src="${imageUrl(n)}" alt="${esc(ex.name)}, ${i ? "Endposition" : "Startposition"}" width="400" height="400">`).join("")}</button><p class="muted center">Tippe auf das Bild, um die Bewegung anzuhalten.</p>`;
+}
+function instructions(ex) {
+  const g = guideOf(ex);
+  if (!g.text) return "";
+  const list = (tag, items) => `<${tag}>${items.map(t => `<li>${esc(t)}</li>`).join("")}</${tag}>`;
+  return `<section class="card guide"><p>${esc(g.text)}</p><h3>So geht es</h3>${list("ol", g.steps)}${g.tips.length ? `<h3>Darauf achten</h3>${list("ul", g.tips)}` : ""}
+    <p><b>Hauptsächlich trainiert:</b> ${g.main.join(", ")}</p>${g.also.length ? `<p><b>Hilft mit:</b> ${g.also.join(", ")}</p>` : ""}</section>`;
+}
+
 /* ---------- Ansichten ---------- */
-let range = 30, chosenExercise = "", listQuery = "", listCat = "", listHash = "#/exercises";
+let range = 30, chosenExercise = "", listQuery = "", listCat = "", listHash = "#/exercises", cameFrom = "";
 const TILE_ORDER = ["Rücken", "Brust", ...CATEGORIES.filter(c => c !== "Rücken" && c !== "Brust")];
 const route = () => { const [, view = "training", id = ""] = location.hash.split("/"); return { view: view || "training", id: safeDecode(id) }; };
 function safeDecode(s) { try { return decodeURIComponent(s); } catch { return ""; } }
@@ -206,22 +228,21 @@ function viewTraining() {
 }
 const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
 
-function itemHead(i, n, ex, tail) {
-  return `<div class="row"><div class="grow"><h3>${esc(ex.name)}</h3><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div>
-    <button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${esc(ex.name)} nach oben" ${i ? "" : "disabled"}>↑</button>
-    <button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${esc(ex.name)} nach unten" ${i < n - 1 ? "" : "disabled"}>↓</button>
+function itemHead(i, ex, tail) {
+  return `<div class="row"><a class="grow row item-link" href="${link("exercise", ex.id)}" aria-label="${esc(ex.name)}: Anleitung ansehen">${thumb(ex)}<span class="grow"><h3>${esc(ex.name)}</h3><span class="muted">${esc(ex.gear)}</span></span></a>
     <button class="icon" data-act="remove-item" data-i="${i}" aria-label="${esc(ex.name)} entfernen">✕</button></div>${tail}`;
 }
+const moveButtons = (i, n, ex) => `<button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${esc(ex.name)} nach oben" ${i ? "" : "disabled"}>↑</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${esc(ex.name)} nach unten" ${i < n - 1 ? "" : "disabled"}>↓</button>`;
 function viewPlan(id) {
   const p = db.plans.find(x => x.id === id);
   if (!p) return notFound();
   return back("#/training", "Workouts")
     + `<input class="field title-input" data-plan-name value="${esc(p.name)}" placeholder="Name, z. B. Oberkörper" aria-label="Name des Workouts" maxlength="60">
-    <p class="muted">Sätze sind die Durchgänge einer Übung, Wiederholungen die Bewegungen pro Satz. Änderungen werden automatisch gespeichert.</p>
+    <p class="muted">Sätze sind die Durchgänge einer Übung, Wiederholungen (Wdh.) die Bewegungen pro Satz. Änderungen werden automatisch gespeichert.</p>
     <div class="grid">${p.items.map((it, i) => {
       const ex = exercise(it.ex), t = TYPES[ex.type];
-      return `<section class="card">${itemHead(i, p.items.length, ex, `<div class="row"><label class="block grow">Sätze<input class="field" inputmode="numeric" data-plan-field="sets" data-i="${i}" value="${it.sets}"></label>
-        <label class="block grow">${{ "Wdh.": "Ziel: Wiederholungen", "Sek.": "Ziel: Sekunden", "Min.": "Ziel: Minuten" }[t.r]}<input class="field" inputmode="decimal" data-plan-field="reps" data-i="${i}" value="${inputNum(it.reps)}" placeholder="optional"></label></div>`)}</section>`;
+      return `<section class="card">${itemHead(i, ex, `<div class="row bottom"><label class="block grow">Sätze<input class="field" inputmode="numeric" data-plan-field="sets" data-i="${i}" value="${it.sets}"></label>
+        <label class="block grow">${{ "Wdh.": "Ziel (Wdh.)", "Sek.": "Ziel (Sek.)", "Min.": "Ziel (Min.)" }[t.r]}<input class="field" inputmode="decimal" data-plan-field="reps" data-i="${i}" value="${inputNum(it.reps)}" placeholder="offen"></label>${moveButtons(i, p.items.length, ex)}</div>`)}</section>`;
     }).join("")}</div>
     <button class="btn full actions" data-act="pick">Übungen hinzufügen</button>
     <button class="btn main full actions" data-act="start" data-id="${esc(p.id)}" ${p.items.length ? "" : "disabled"}>Workout starten</button>
@@ -238,13 +259,13 @@ function placeholders(item, start) {
 function editor(s) {
   return `<div class="grid">${s.items.map((it, i) => {
     const ex = exercise(it.ex, it.name), t = TYPES[ex.type], ph = placeholders(it, s.start), last = historyOf(it.ex, s.start)[0];
-    return `<section class="card">${itemHead(i, s.items.length, ex, `
+    return `<section class="card">${itemHead(i, ex, `
       ${last ? `<p class="muted">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : ""}
       <table class="sets"><thead><tr><th class="n">Satz</th><th>${t.w}</th><th>${t.r}</th><th class="b">Fertig</th></tr></thead><tbody>${it.sets.map((x, k) => `<tr class="${x.done ? "done" : ""}">
         <td class="n">${k + 1}</td>
         ${["w", "r"].map(f => `<td><input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${esc(ex.name)}, Satz ${k + 1}, ${t[f]}"></td>`).join("")}
         <td class="b"><button class="check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">✓</button></td></tr>`).join("")}</tbody></table>
-      <div class="row actions"><button class="btn grow" data-act="add-set" data-i="${i}">+ Satz</button><button class="btn grow" data-act="del-set" data-i="${i}" ${it.sets.length > 1 ? "" : "disabled"}>− Satz</button></div>`)}</section>`;
+      <div class="row actions"><button class="btn grow" data-act="add-set" data-i="${i}">+ Satz</button><button class="btn grow" data-act="del-set" data-i="${i}" ${it.sets.length > 1 ? "" : "disabled"}>− Satz</button>${moveButtons(i, s.items.length, ex)}</div>`)}</section>`;
   }).join("")}</div><button class="btn full actions" data-act="pick">Übungen hinzufügen</button>`;
 }
 function viewWorkout() {
@@ -301,8 +322,8 @@ function exerciseList(q, cat, picked) {
   if (!found.length) return `<p>Keine Übung gefunden.</p><button class="btn" data-act="new-ex">Eigene Übung anlegen</button>`;
   return CATEGORIES.map(c => {
     const group = found.filter(e => e.cat === c);
-    return group.length ? `<h2 class="cat">${c} <span class="muted">${group.length}</span></h2><ul class="list">${group.map(e => {
-      const text = `<span class="grow"><b>${esc(e.name)}</b><span class="muted">${esc(e.gear)}</span></span>`;
+    return group.length ? `<h2 class="cat${cat === c ? " sr" : ""}">${c} <span class="muted">${group.length}</span></h2><ul class="list ex-list">${group.map(e => {
+      const text = `${thumb(e)}<span class="grow"><b>${esc(e.name)}</b><span class="muted">${esc(regions(e))}</span></span>`;
       return `<li>${picked ? `<button class="item" data-act="toggle" data-id="${esc(e.id)}" aria-pressed="${picked.includes(e.id)}">${text}<span class="mark">${picked.includes(e.id) ? "✓" : "+"}</span></button>` : `<a class="item" href="${link("exercise", e.id)}">${text}<span class="muted">›</span></a>`}</li>`;
     }).join("")}</ul>` : "";
   }).join("");
@@ -321,23 +342,24 @@ const viewExercises = () => head("Übungen") + openList("#/exercises", "");
 function viewCategory(id) {
   if (id !== "alle" && !CATEGORIES.includes(id)) return notFound();
   const cat = id === "alle" ? "" : id;
-  return back("#/exercises", "Übungen") + head(cat || "Alle Übungen", `<button class="btn" data-act="new-ex">Eigene anlegen</button>`) + openList(link("category", id), cat);
+  return `<header class="bar"><a class="icon" href="#/exercises" aria-label="Zurück zu Übungen">‹</a><h1>${cat || "Alle Übungen"}</h1><button class="icon" data-act="new-ex" aria-label="Eigene Übung anlegen">+</button></header>` + openList(link("category", id), cat);
 }
 function viewExercise(id) {
   const hist = historyOf(id), named = db.sessions.flatMap(s => s.items).find(i => i.ex === id);
   const ex = exercise(id, named?.name);
   if (ex.missing && !named) return notFound();
   const m = metric(id, hist), best = hist.flatMap(h => h.sets).reduce((a, b) => !a || (b[m.key] || 0) > (a[m.key] || 0) || (b[m.key] === a[m.key] && b.r > a.r) ? b : a, null);
-  return back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen")) + `<header class="head"><div><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div></header>
-    ${best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section>` : ""}
-    <section class="card actions">${progressChart(id)}</section>
+  return (cameFrom ? back(cameFrom, "Zurück") : back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen"))) + `<header class="head"><div><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div></header>
+    <div class="split"><div>${demo(ex)}</div>${instructions(ex)}</div>
+    ${hist.length ? `<h2>Deine Werte</h2>` : ""}${best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section>` : ""}
+    ${hist.length ? `<section class="card actions">${progressChart(id)}</section>` : ""}
     ${hist.length ? `<h2>Verlauf</h2><ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : ""}
     ${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`;
 }
 function viewData() {
   return back("#/training", "Workouts") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in „Dateien“ oder iCloud Drive.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
     <section class="card"><h3>Sicherung einlesen</h3><p class="muted">So überträgst du Daten auf ein anderes Gerät. Vorhandene Einträge bleiben erhalten. Gibt es einen Eintrag doppelt, gilt die neuere Fassung.</p><label class="btn full actions">Datei auswählen<input type="file" accept=".json,application/json" data-import hidden></label></section></div>
-    <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p>`;
+    <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Bilder und die meisten Übungstexte: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
 }
 const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag existiert nicht mehr.</p>`;
 
@@ -462,6 +484,7 @@ const actions = {
     }
     s.done = !s.done; changed(t);
   },
+  pause(b) { b.classList.toggle("paused"); },
   pick: openPicker,
   toggle(b) {
     const id = b.dataset.id, at = picker.picked.indexOf(id), on = at < 0;
@@ -584,7 +607,11 @@ function showTip(e) {
 document.addEventListener("pointermove", showTip);
 document.addEventListener("pointerdown", showTip);
 addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
-addEventListener("hashchange", () => { if (dialog.open) dialog.close(); render(); scrollTo(0, 0); });
+addEventListener("hashchange", e => {
+  const old = new URL(e.oldURL).hash || "#/training";
+  if (route().view === "exercise" && !old.startsWith("#/exercise/")) cameFrom = /^#\/(exercises|category)/.test(old) ? "" : old;
+  if (dialog.open) dialog.close(); render(); scrollTo(0, 0);
+});
 addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); render(); } });
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise"].includes(route().view)) render(); } });
@@ -592,4 +619,15 @@ setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textConten
 
 render();
 navigator.storage?.persist?.().catch(() => {});
-if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  navigator.serviceWorker.register("sw.js").catch(() => {});
+  navigator.serviceWorker.ready.then(saveImages).catch(() => {});
+}
+// Lädt alle Übungsbilder nach und nach, damit sie auch ohne Internet da sind.
+async function saveImages() {
+  const cache = await caches.open("fitnez2-images");
+  const saved = new Set((await cache.keys()).map(q => q.url));
+  const missing = [...new Set(Object.values(GUIDE).flatMap(g => g.img))].map(n => new URL(imageUrl(n), location.href).href).filter(u => !saved.has(u));
+  const worker = async () => { while (missing.length) await cache.add(missing.pop()); };
+  await Promise.all([worker(), worker(), worker(), worker()]);
+}
