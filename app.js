@@ -214,7 +214,7 @@ function demo(ex) {
   const { img } = guideOf(ex);
   if (!img.length) return ex.cat ? `<div class="demo">${picture(ex.cat)}</div><p class="muted center">${ex.custom ? "Eigene Übung, daher ohne Bild der Ausführung" : "Für diese Übung gibt es noch kein Bild der Ausführung"}</p>` : "";
   if (img.length === 1) return `<div class="demo"><img src="${imageUrl(img[0])}" alt="${esc(ex.name)}" width="400" height="400"></div>`;
-  return `<button class="demo moving" data-act="pause" aria-label="Bewegung anhalten oder fortsetzen">${img.map((n, i) => `<img src="${imageUrl(n)}" alt="${esc(ex.name)}, ${i ? "Endposition" : "Startposition"}" width="400" height="400">`).join("")}</button><p class="muted center">Tippe auf das Bild, um die Bewegung anzuhalten.</p>`;
+  return `<button class="demo moving" data-act="pause" aria-label="Bewegung anhalten oder fortsetzen">${img.map((n, i) => `<img src="${imageUrl(n)}" alt="${esc(ex.name)}, ${i ? "Endposition" : "Startposition"}" width="400" height="400">`).join("")}</button>`;
 }
 function instructions(ex) {
   const g = guideOf(ex);
@@ -281,8 +281,8 @@ function livePage(it, i, start) {
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
 const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
-const carousel = (items, page) => `<div class="row plan-top"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}" title="Gedrückt halten zum Verschieben">${thumb(ex)}</button>`; }).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
-    <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || `<p class="muted center plan-page">Tippe oben auf das Plus, um Übungen hinzuzufügen.</p>`}</div>`;
+const carousel = (items, page) => `<div class="row plan-top"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}</button>`; }).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
+    <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || `<section class="plan-page"></section>`}</div>`;
 function showPlan(p) {
   $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">✕</button></div>
     ${carousel(p.items, planPage)}
@@ -402,7 +402,6 @@ function viewSession(id) {
   const d = new Date(s.start), local = new Date(s.start - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
   return back("#/stats", "Statistik") + `<header class="head"><div><h1>${esc(s.name)}</h1><span class="muted">${duration(s)}, ${setCount(s)} Sätze${volume(s) ? `, ${fmt(volume(s), 0)} kg bewegt` : ""}</span></div></header>
     <label class="block">Datum und Uhrzeit<input class="field" type="datetime-local" data-date value="${local}"></label>
-    <p class="muted">Du kannst alle Werte nachträglich ändern. Sie werden automatisch gespeichert.</p>
     ${editor(s)}
     <button class="btn full actions" data-act="to-plan">Als neue Vorlage speichern</button>
     <button class="btn danger full actions" data-act="delete-session">Eintrag löschen</button>`;
@@ -410,7 +409,7 @@ function viewSession(id) {
 
 function viewStats() {
   const all = sorted();
-  if (!all.length) return head("Statistik", dataLink) + `<section class="card"><h3>Noch keine Workouts</h3><p class="muted">Nach deinem ersten beendeten Workout siehst du hier deine Auswertung.</p></section>`;
+  if (!all.length) return head("Statistik", dataLink) + `<section class="card"><h3>Noch keine Workouts</h3></section>`;
   const since = range ? Date.now() - range * 864e5 : 0;
   const list = all.filter(s => s.start >= since);
   const days = range || Math.max(7, (Date.now() - all.at(-1).start) / 864e5);
@@ -422,10 +421,10 @@ function viewStats() {
   return head("Statistik", dataLink)
     + `<div class="chips">${[[30, "30 Tage"], [90, "90 Tage"], [365, "1 Jahr"], [0, "Gesamt"]].map(([v, t]) => `<button class="chip" data-act="range" data-v="${v}" aria-pressed="${range === v}">${t}</button>`).join("")}</div>
     <div class="tiles">${tiles.map(([l, v]) => `<div class="card tile"><span class="muted">${l}</span><strong>${v}</strong></div>`).join("")}</div>
-    ${bars.some(b => b.v) ? `<section class="card"><h3>Bewegtes Gewicht pro Workout (kg)</h3><p class="muted">Gewicht mal Wiederholungen, alle Sätze addiert. Die letzten ${bars.length === 1 ? "Workouts" : bars.length + " Workouts"} im Zeitraum. Bei Körpergewicht zählt nur das Zusatzgewicht.</p>${chart(bars, "kg", "bar")}</section>` : ""}
+    ${bars.some(b => b.v) ? `<section class="card"><h3>Bewegtes Gewicht pro Workout (kg)</h3>${chart(bars, "kg", "bar")}</section>` : ""}
     <h2>Letzte Workouts</h2>${list.length ? sessionList(list.slice(0, 50)) : `<p class="muted">Keine Workouts in diesem Zeitraum.</p>`}
     ${list.length > 50 ? `<p class="muted">Angezeigt werden die neuesten 50 von ${list.length}.</p>` : ""}
-    ${chosenExercise ? `<h2>Fortschritt pro Übung</h2><section class="card"><select class="field" data-progress aria-label="Übung auswählen">${used.sort((a, b) => names[a].localeCompare(names[b], "de")).map(id => `<option value="${esc(id)}" ${id === chosenExercise ? "selected" : ""}>${esc(names[id])}</option>`).join("")}</select><div class="actions">${progressChart(chosenExercise)}</div><p class="muted">Gesamter Verlauf, höchstens die letzten 30 Workouts mit dieser Übung.</p></section>` : ""}`;
+    ${chosenExercise ? `<h2>Fortschritt pro Übung</h2><section class="card"><select class="field" data-progress aria-label="Übung auswählen">${used.sort((a, b) => names[a].localeCompare(names[b], "de")).map(id => `<option value="${esc(id)}" ${id === chosenExercise ? "selected" : ""}>${esc(names[id])}</option>`).join("")}</select><div class="actions">${progressChart(chosenExercise)}</div></section>` : ""}`;
 }
 
 function filterExercises(q, cat) {
@@ -478,8 +477,8 @@ function viewExercise(id) {
     ${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`;
 }
 function viewData() {
-  return back("#/stats", "Statistik") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in „Dateien“ oder iCloud Drive.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
-    <section class="card"><h3>Sicherung einlesen</h3><p class="muted">So überträgst du Daten auf ein anderes Gerät. Vorhandene Einträge bleiben erhalten. Gibt es einen Eintrag doppelt, gilt die neuere Fassung.</p><label class="btn full actions">Datei auswählen<input type="file" accept=".json,application/json" data-import hidden></label></section></div>
+  return back("#/stats", "Statistik") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
+    <section class="card"><h3>Sicherung einlesen</h3><p class="muted">Vorhandene Einträge bleiben erhalten. Gibt es einen Eintrag doppelt, gilt die neuere Fassung.</p><label class="btn full actions">Datei auswählen<input type="file" accept=".json,application/json" data-import hidden></label></section></div>
     <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Bilder, Muskelangaben und Grundlage der Anleitungen: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
 }
 const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag existiert nicht mehr.</p>`;
@@ -514,7 +513,7 @@ function updatePicker(keepList) {
   if (!keepList) $("#presults").innerHTML = exerciseList(picker.q, picker.cat, picker.picked);
   const b = $("[data-act=add-picked]"), n = picker.picked.length;
   b.disabled = !n;
-  b.textContent = n ? `${n} ${n === 1 ? "Übung" : "Übungen"} hinzufügen` : "Übungen antippen";
+  b.textContent = n ? `${n} ${n === 1 ? "Übung" : "Übungen"} hinzufügen` : "Hinzufügen";
 }
 function openNewExercise() {
   const name = picker ? picker.q : listQuery, cat = picker ? picker.cat : listCat;
