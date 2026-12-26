@@ -281,7 +281,7 @@ function livePage(it, i, start) {
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
 const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
-const emptyStrip = `<button class="ghost" data-act="pick" aria-label="Erste Übung hinzufügen">+</button>` + `<span class="ghost"></span>`.repeat(3);
+const emptyStrip = `<span class="ghost"></span>`.repeat(4);
 const emptyPage = `<section class="plan-page">${setHead(TYPES.kg)}${setRow({ cls: "set-add", no: 1, rest: `<span>–</span><span>–</span><span class="set-plus">+</span>` }, "Übung hinzufügen", "button", `data-act="pick"`)}</section>`;
 const carousel = (items, page) => `<div class="row plan-top"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}</button>`; }).join("") || emptyStrip}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
     <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || emptyPage}</div>`;
