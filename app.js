@@ -237,6 +237,7 @@ function viewTraining() {
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><a href="${link("plan", p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></a>
+        <button class="icon more" data-act="plan-menu" data-id="${esc(p.id)}" aria-label="${esc(p.name || "Neues Workout")} bearbeiten"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
         <button class="btn main full" data-act="start" data-id="${esc(p.id)}" aria-label="${esc(p.name || "Neues Workout")} starten" ${p.items.length ? "" : "disabled"}>Starten</button></div>`).join("")}</div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
@@ -260,7 +261,7 @@ function viewPlan(id) {
     }).join("")}</div>
     <button class="btn full actions" data-act="pick">Übungen hinzufügen</button>
     <button class="btn main full actions" data-act="start" data-id="${esc(p.id)}" ${p.items.length ? "" : "disabled"}>Workout starten</button>
-    <button class="btn danger full actions" data-act="delete-plan">Workout löschen</button>`;
+    <button class="btn danger full actions" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button>`;
 }
 
 function placeholders(item, start) {
@@ -412,7 +413,12 @@ function openNewExercise() {
     <button class="btn main full actions">Speichern</button></form>`;
   if (!dialog.open) dialog.showModal();
 }
-dialog.addEventListener("close", () => { picker = null; dialog.innerHTML = ""; });
+function openSheet(title, body) {
+  dialog.className = "sheet";
+  dialog.innerHTML = `<div class="dlg-body"><div class="row"><h2 class="grow" style="margin:0;overflow-wrap:anywhere">${esc(title)}</h2><button type="button" class="icon" data-act="close" aria-label="Schließen">✕</button></div>${body}</div>`;
+  if (!dialog.open) dialog.showModal();
+}
+dialog.addEventListener("close", () => { picker = null; dialog.className = ""; dialog.innerHTML = ""; });
 let toastTimer;
 function toast(text) {
   const t = $("#toast");
@@ -436,9 +442,21 @@ const actions = {
     const p = { id: uid(), name: "", updated: Date.now(), items: [] };
     db.plans.push(p); save(); go(link("plan", p.id));
   },
-  "delete-plan"() {
+  "plan-menu"(b) {
+    const p = db.plans.find(x => x.id === b.dataset.id), id = `data-id="${esc(p.id)}"`;
+    openSheet(p.name || "Neues Workout", `<button class="btn full" data-act="rename-plan" ${id}>Name ändern</button>
+      <a class="btn full" href="${link("plan", p.id)}">Übungen ändern</a>
+      <button class="btn danger full" data-act="delete-plan" ${id}>Löschen</button>`);
+  },
+  "rename-plan"(b) {
+    const p = db.plans.find(x => x.id === b.dataset.id);
+    openSheet("Name ändern", `<form data-rename="${esc(p.id)}"><input class="field" name="name" value="${esc(p.name)}" placeholder="Name, z. B. Oberkörper" aria-label="Name des Workouts" maxlength="60" autocomplete="off"><button class="btn main full">Speichern</button></form>`);
+    $("[data-rename] input").select();
+  },
+  "delete-plan"(b) {
+    const plan = db.plans.find(p => p.id === b.dataset.id);
     if (!confirm("Dieses Workout löschen? Deine bisherigen Trainingseinträge bleiben erhalten.")) return;
-    db.plans = db.plans.filter(p => p !== target()); save(); go("#/training");
+    db.plans = db.plans.filter(p => p !== plan); save(); if (dialog.open) dialog.close(); go("#/training");
   },
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
@@ -598,6 +616,12 @@ document.addEventListener("change", e => {
   } else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
 document.addEventListener("submit", e => {
+  if (e.target.matches("[data-rename]")) {
+    e.preventDefault();
+    const plan = db.plans.find(p => p.id === e.target.dataset.rename), name = e.target.elements.name.value.trim();
+    if (!name) return toast("Bitte einen Namen eingeben.");
+    plan.name = name; dialog.close(); return changed(plan);
+  }
   if (!e.target.matches("[data-new-ex]")) return;
   e.preventDefault();
   const f = new FormData(e.target), name = f.get("name").trim();
