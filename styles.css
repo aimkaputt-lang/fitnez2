@@ -1,10 +1,10 @@
 :root {
   color-scheme: dark;
-  --well: #030304; --well-card: #0f0e12;
+  --well: #0b0b0d; --well-card: #17161a;
   --nav-gap: max(12px, calc(env(safe-area-inset-bottom) - 6px));
-  --bg: #0b0a0d; --card: #18171b; --soft: #252329; --line: #34323a;
+  --bg: #151418; --card: #212025; --soft: #2d2b32; --line: #3c3a43;
   --ink: #f4feff; --muted: #a6a3ad;
-  --accent: #79d3f8; --on-accent: #0b0a0d; --tint: #15303d; --danger: #ed6a7a; --photo: #252329; --green: #17301d; --green-line: #2f6b3c; --green-ink: #86dc98; --red: #35151b; --red-line: #7a3641; --red-ink: #f59aa5; --body: #45434b; --muscle: #58555f;
+  --accent: #369fd3; --on-accent: #0b0a0d; --tint: #122a38; --danger: #ed6a7a; --photo: #2d2b32; --green: #17301d; --green-line: #2f6b3c; --green-ink: #86dc98; --red: #35151b; --red-line: #7a3641; --red-ink: #f59aa5; --body: #4b4951; --muscle: #5e5b65;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -21,7 +21,7 @@ p { margin: 6px 0; }
 .muted { color: var(--muted); font-size: 14px; }
 main { max-width: 1000px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(100px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left)); }
 
-nav { position: fixed; z-index: 5; inset: auto calc(16px + env(safe-area-inset-right)) var(--nav-gap) calc(16px + env(safe-area-inset-left)); display: flex; background: var(--soft); border: 1px solid #403d48; border-radius: 30px; box-shadow: 0 8px 24px #000a; padding: 6px 8px; }
+nav { position: fixed; z-index: 5; inset: auto calc(16px + env(safe-area-inset-right)) var(--nav-gap) calc(16px + env(safe-area-inset-left)); display: flex; background: var(--soft); border: 1px solid #484550; border-radius: 30px; box-shadow: 0 8px 24px #000a; padding: 6px 8px; }
 nav a { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 5px; font-size: 12px; font-weight: 600; color: var(--muted); text-decoration: none; border-radius: 16px; }
 nav a[aria-current] { color: var(--accent); }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
