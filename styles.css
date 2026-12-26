@@ -158,9 +158,13 @@ p.plan-page { padding-top: 32px; }
 .set-row input { width: 100%; height: 44px; padding: 0; border: 0; border-radius: 10px; background: none; text-align: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .set-row input::placeholder { color: var(--muted); }
 .set-del { width: 52px; height: 52px; margin: -2px; border: 0; border-radius: 50%; background: #ea4e3d; color: #1a0705; font-size: 18px; font-weight: 700; }
-.round-add { display: block; width: 52px; height: 52px; margin: 16px auto; border: 2px solid var(--line); border-radius: 50%; background: none; color: var(--accent); font-size: 28px; line-height: 1; }
-.round-add:disabled { opacity: .3; }
-#plan .dlg-foot { padding-bottom: 12px; }
+.set-add { width: 100%; padding: 0; border-style: dashed; background: none; color: var(--muted); font-size: 17px; font-weight: 600; text-align: center; font-variant-numeric: tabular-nums; }
+.set-add .set-no { border-style: dashed; }
+.set-add .set-name { text-align: left; }
+.set-add > :not(.set-plus) { opacity: .55; }
+.set-plus { color: var(--accent); font-size: 28px; line-height: 1; }
+#plan .dlg-foot { padding: 0 14px 2px; }
+#plan .dlg-foot .btn { font-size: 14px; }
 dialog::backdrop { background: #0009; }
 .dlg-head { padding: calc(12px + env(safe-area-inset-top)) 16px 0; }
 .dlg-body { flex: 1; overflow-y: auto; padding: 0 16px 16px; overscroll-behavior: contain; }

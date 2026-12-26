@@ -264,7 +264,7 @@ function planPage(it, i) {
     ${it.sets.map((x, k) => `<div class="set-row"><span class="set-no">${k + 1}</span><a class="set-name" href="${link("exercise", ex.id)}"><span>${name}</span></a>
       ${["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")}
       <button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">✕</button></div>`).join("")}
-    <button class="round-add" data-act="plan-add-set" data-i="${i}" aria-label="Satz hinzufügen" ${it.sets.length < 20 ? "" : "disabled"}>+</button>
+    ${it.sets.length < 20 ? `<button class="set-row set-add" data-act="plan-add-set" data-i="${i}" aria-label="Satz hinzufügen"><span class="set-no">${it.sets.length + 1}</span><span class="set-name"><span>${name}</span></span>${["w", "r"].map(f => `<span data-next="${f}">${inputNum(it.sets.at(-1)[f]) || "–"}</span>`).join("")}<span class="set-plus">+</span></button>` : ""}
     <button class="btn danger full" data-act="remove-item" data-i="${i}">Übung entfernen</button></section>`;
 }
 function showPlan(p) {
@@ -673,6 +673,8 @@ document.addEventListener("input", e => {
   else if ("planSet" in d) {
     const p = target(), v = parseInput(el.value);
     p.items[+d.i].sets[+d.planSet][d.f] = d.f === "r" ? v || null : v;
+    const next = el.closest(".plan-page").querySelector(`[data-next="${d.f}"]`);
+    if (next) next.textContent = inputNum(p.items[+d.i].sets.at(-1)[d.f]) || "–";
     changed(p, false);
   } else if ("set" in d) {
     const t = target(), s = t.items[+d.i].sets[+d.set];
