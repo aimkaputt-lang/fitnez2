@@ -31,6 +31,8 @@ function cleanSession(s) {
   const start = num(s.start) || Date.now();
   return {
     id: str(s.id) || uid(), name: str(s.name) || "Workout", start, end: num(s.end), updated: num(s.updated) || start,
+    // free: ohne Vorlage trainiert und noch nicht als Workout übernommen. Ältere Einträge sind nur am Namen erkennbar.
+    free: typeof s.free === "boolean" ? s.free : s.name === "Freies Workout",
     items: arr(s.items).map(i => ({
       ex: str(i.ex), name: str(i.name),
       // tw und tr sind die Werte aus der Vorlage. Früher gab es nur ein Ziel pro Übung (target).
@@ -241,18 +243,20 @@ const head = (title, right = "") => `<header class="head"><h1>${title}</h1>${rig
 const back = (href, text) => `<a class="back" href="${href}">‹ ${text}</a>`;
 const dataLink = `<a class="btn" href="#/data">Daten</a>`;
 
+const dots = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
+
 function viewTraining() {
-  const recent = sorted().slice(0, 3);
+  const recent = sorted().filter(s => s.free).slice(0, 3);
   return head("Workouts")
     + (db.active ? `<a class="card live" href="#/workout"><span>${esc(db.active.name)} läuft seit ${duration(db.active)}</span><span>Weiter ›</span></a>` : "")
     + `<h2>Eigene Workouts</h2><div class="cats">
       <button class="cat-tile" data-act="new-plan">${picture("add")}<span>Workout erstellen</span></button>
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><button class="plan-open" data-act="ask-start" data-id="${esc(p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></button>
-        <button class="icon more" data-act="plan-menu" data-id="${esc(p.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(p.name || "Neues Workout")}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg></button></div>`).join("")}</div>`
-    + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
+        <button class="icon more" data-act="plan-menu" data-id="${esc(p.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(p.name || "Neues Workout")}">${dots}</button></div>`).join("")}</div>`
+    + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent, true)}` : "");
 }
-const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
+const sessionList = (list, more) => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a>${more ? `<button class="icon more" data-act="session-menu" data-id="${esc(s.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(s.name)} vom ${day(s.start)}">${dots}</button>` : ""}</li>`).join("")}</ul>`;
 
 function itemHead(i, ex, tail) {
   return `<div class="row"><a class="grow row item-link" href="${link("exercise", ex.id)}" aria-label="${esc(ex.name)}: Anleitung ansehen">${thumb(ex)}<span class="grow"><h3>${esc(ex.name)}</h3><span class="muted">${esc(ex.gear)}</span></span></a>
@@ -563,6 +567,14 @@ function closeAsk(result) {
   if (askDialog.open) askDialog.close();
   done?.(result);
 }
+function openMenu(b, html) {
+  const r = b.getBoundingClientRect();
+  menu.innerHTML = html;
+  openDialog(menu);
+  const below = r.bottom + menu.offsetHeight + 8 < innerHeight;
+  menu.style.top = (below ? r.bottom : r.top - menu.offsetHeight) + "px";
+  menu.style.left = Math.max(12, r.right - menu.offsetWidth - 6) + "px";
+}
 menu.addEventListener("close", () => { menu.innerHTML = ""; });
 menu.addEventListener("click", e => { if (e.target === menu) menu.close(); });
 askDialog.addEventListener("close", () => closeAsk(false));
@@ -606,13 +618,10 @@ const actions = {
     changed(p);
   },
   "plan-menu"(b) {
-    const r = b.getBoundingClientRect(), id = esc(b.dataset.id);
-    menu.innerHTML = `<button data-act="edit-plan" data-id="${id}">Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">Löschen</button>`;
-    openDialog(menu);
-    const below = r.bottom + menu.offsetHeight + 8 < innerHeight;
-    menu.style.top = (below ? r.bottom : r.top - menu.offsetHeight) + "px";
-    menu.style.left = Math.max(12, r.right - menu.offsetWidth - 6) + "px";
+    const id = esc(b.dataset.id);
+    openMenu(b, `<button data-act="edit-plan" data-id="${id}">Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">Löschen</button>`);
   },
+  "session-menu"(b) { openMenu(b, `<button data-act="to-plan" data-id="${esc(b.dataset.id)}">Als Workout hinzufügen</button>`); },
   "edit-plan"(b) { menu.close(); go(link("plan", b.dataset.id)); },
   async "delete-plan"(b) {
     const plan = db.plans.find(p => p.id === b.dataset.id);
@@ -628,7 +637,7 @@ const actions = {
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
     const p = db.plans.find(x => x.id === b.dataset.id), now = Date.now();
-    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })))) : [] };
+    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, free: !p, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })))) : [] };
     save(); go("#/workout");
   },
   async finish() {
@@ -654,8 +663,11 @@ const actions = {
     if (!await ask("Eintrag löschen?", "Das lässt sich nicht rückgängig machen.", "Löschen")) return;
     db.sessions = db.sessions.filter(s => s !== target()); save(); go("#/stats");
   },
-  "to-plan"() {
-    const s = target(), p = { id: uid(), name: s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i) })) };
+  "to-plan"(b) {
+    const s = b.dataset.id ? db.sessions.find(x => x.id === b.dataset.id) : target();
+    menu.close();
+    const p = { id: uid(), name: s.free ? "" : s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i) })) };
+    s.free = false; s.updated = Date.now();
     db.plans.push(p); save(); go(link("plan", p.id));
   },
   move(b) {
