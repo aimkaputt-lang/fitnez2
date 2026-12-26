@@ -183,12 +183,11 @@ dialog[open] { display: flex; flex-direction: column; }
 .strip button.all-done[aria-current] { opacity: 1; }
 .badge { display: none; }
 .all-done .badge { display: flex; align-items: center; justify-content: center; pointer-events: none; position: absolute; right: 3px; bottom: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--accent); color: var(--on-accent); font-size: 15px; }
-.live-page { display: flex; flex-direction: column; max-width: 680px; height: 100dvh; padding-bottom: calc(74px + var(--nav-gap)); }
+.live-page { display: flex; flex-direction: column; max-width: 680px; height: 100dvh; padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
-html:has(.create-head, #plan[open], #dialog[open]) nav { display: none; }
-.live-page:has(.create-head) { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
+html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .create-head { justify-content: space-between; }
 .create-name { margin-top: 18px; }
 .strip-title { margin: 18px 0 0; }
@@ -220,7 +219,7 @@ dialog::backdrop { background: #0009; }
 @media (min-width: 760px) {
   nav { left: 0; right: 0; width: 420px; margin: 0 auto; }
   main { padding: calc(28px + env(safe-area-inset-top)) 20px calc(100px + env(safe-area-inset-bottom)); }
-  .live-page { padding-bottom: calc(74px + var(--nav-gap)); }
+  .live-page { padding-bottom: calc(10px + env(safe-area-inset-bottom)); }
   .grid { grid-template-columns: 1fr 1fr; align-items: start; }
   .ex-list { grid-template-columns: 1fr 1fr; }
   .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
