@@ -16,8 +16,8 @@ Brustpresse|Maschine|kg|chest press
 Schräge Brustpresse|Maschine|kg|incline chest press
 Butterfly|Maschine|kg|pec deck fly
 Bankdrücken Multipresse|Maschine|kg|smith machine bench press
-Cable Crossover|Kabelzug|kg|kabelzug fliegende
-Fliegende am unteren Kabel|Kabelzug|kg|low cable fly
+Cable Crossover|Kabelzug|kg|chest crossover cable fly kabelzug fliegende
+Fliegende am unteren Kabel|Kabelzug|kg|low cable fly chest crossover
 Liegestütze|Körpergewicht|bw|push up pushup
 Erhöhte Liegestütze|Körpergewicht|bw|incline push up
 Liegestütze mit erhöhten Füßen|Körpergewicht|bw|decline push up
