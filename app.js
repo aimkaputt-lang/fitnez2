@@ -258,14 +258,14 @@ function itemHead(i, ex, tail) {
 }
 const moveButtons = (i, n, ex) => `<button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${esc(ex.name)} nach oben" ${i ? "" : "disabled"}>↑</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${esc(ex.name)} nach unten" ${i < n - 1 ? "" : "disabled"}>↓</button>`;
 let planId = "", planAt = 0;
-function planPage(it, i, n) {
+function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
   return `<section class="plan-page" aria-label="${name}"><div class="set-row set-head"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>
     ${it.sets.map((x, k) => `<div class="set-row"><span class="set-no">${k + 1}</span><a class="set-name" href="${link("exercise", ex.id)}"><span>${name}</span></a>
       ${["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")}
       <button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">✕</button></div>`).join("")}
     <button class="round-add" data-act="plan-add-set" data-i="${i}" aria-label="Satz hinzufügen" ${it.sets.length < 20 ? "" : "disabled"}>+</button>
-    <div class="row plan-tools"><button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${name} nach vorne" ${i ? "" : "disabled"}>←</button><button class="btn danger" data-act="remove-item" data-i="${i}">Übung entfernen</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${name} nach hinten" ${i < n - 1 ? "" : "disabled"}>→</button></div></section>`;
+    <button class="btn danger full" data-act="remove-item" data-i="${i}">Übung entfernen</button></section>`;
 }
 function showPlan(p) {
   if (planId !== p.id) { planId = p.id; planAt = 0; }
@@ -273,7 +273,7 @@ function showPlan(p) {
   const id = `data-id="${esc(p.id)}"`, n = p.items.length;
   $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">✕</button></div>
     <div class="row plan-top"><div class="strip">${p.items.map((it, i) => `<button data-act="show-item" data-i="${i}" aria-label="${esc(exercise(it.ex).name)}">${thumb(exercise(it.ex))}</button>`).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
-    <div class="plan-pages">${p.items.map((it, i) => planPage(it, i, n)).join("") || `<p class="muted center plan-page">Tippe oben auf das Plus, um Übungen hinzuzufügen.</p>`}</div>
+    <div class="plan-pages">${p.items.map((it, i) => planPage(it, i)).join("") || `<p class="muted center plan-page">Tippe oben auf das Plus, um Übungen hinzuzufügen.</p>`}</div>
     <div class="dlg-foot row"><button class="btn danger" data-act="delete-plan" ${id}>Löschen</button><button class="btn main grow" data-act="start" ${id} ${n ? "" : "disabled"}>Workout starten</button></div>`;
   if (!planDialog.open) planDialog.showModal();
   const pages = $(".plan-pages");
@@ -515,7 +515,7 @@ const actions = {
   },
   move(b) {
     const t = target(), i = +b.dataset.i, j = i + +b.dataset.by;
-    [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; planAt = j; changed(t);
+    [t.items[i], t.items[j]] = [t.items[j], t.items[i]]; changed(t);
   },
   "remove-item"(b) {
     const t = target(), it = t.items[+b.dataset.i];
