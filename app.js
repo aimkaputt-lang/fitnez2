@@ -289,7 +289,8 @@ const nameInput = p => `<input class="title-input grow" data-plan-name value="${
 const deletePlan = p => `<div class="dlg-foot row"><button class="btn danger full" data-act="delete-plan" data-id="${esc(p.id)}">Workout löschen</button></div>`;
 function viewCreate(id) {
   const p = db.plans.find(x => x.id === id);
-  return p ? `<header class="row">${nameInput(p)}<a class="btn main" href="#/training">Fertig</a></header>
+  return p ? `<header class="row create-head"><button class="icon round" data-act="cancel-plan" data-id="${esc(p.id)}" aria-label="Abbrechen">${cross}</button><a class="btn main" href="#/training">Fertig</a></header>
+    <div class="row create-name">${nameInput(p)}</div>
     <h2 class="strip-title">Übungen</h2>
     ${carousel(p.items, planPage)}
     ${deletePlan(p)}` : notFound();
@@ -583,6 +584,11 @@ const actions = {
   "new-plan"() {
     const p = { id: uid(), name: "", updated: Date.now(), items: [] };
     db.plans.push(p); save(); go(link("create", p.id));
+  },
+  async "cancel-plan"(b) {
+    const plan = db.plans.find(p => p.id === b.dataset.id);
+    if ((plan.name.trim() || plan.items.length) && !await ask("Workout verwerfen?", "Alle Eingaben gehen verloren.", "Verwerfen")) return;
+    db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
   },
   "close-plan"() { planDialog.close(); },
   "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },

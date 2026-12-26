@@ -189,7 +189,9 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
-.strip-title { margin: 24px 0 0; }
+.create-head { justify-content: space-between; }
+.create-name { margin-top: 18px; }
+.strip-title { margin: 18px 0 0; }
 #plan .strip-title { margin: 18px 18px 0; }
 .strip-title + .plan-top, .live-page .strip-title + .plan-top { padding-top: 10px; }
 .live-page .dlg-foot { padding: 0; border: 0; }
