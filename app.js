@@ -550,7 +550,10 @@ const actions = {
   },
   finish() {
     const s = db.active, total = s.items.reduce((n, i) => n + i.sets.length, 0), filled = setCount(s);
-    if (!filled) return toast("Trage zuerst mindestens einen Satz ein.");
+    if (!filled) {
+      if (!confirm("Workout beenden? Es ist nichts eingetragen, deshalb wird es nicht gespeichert.")) return;
+      db.active = null; save(); toast("Workout beendet"); return go("#/training");
+    }
     const open = total - filled;
     if (!confirm(open ? `Workout beenden? ${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "Workout beenden und speichern?")) return;
     s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true })); });
