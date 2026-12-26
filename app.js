@@ -225,7 +225,7 @@ function viewTraining() {
         <div class="row"><h3 class="grow">${esc(p.name || "Neues Workout")}</h3><a class="btn" href="${link("plan", p.id)}">Bearbeiten</a></div>
         <p class="muted">${p.items.map(i => esc(exercise(i.ex).name)).join(", ") || "Noch keine Übungen"}</p>
         <button class="btn main full actions" data-act="start" data-id="${esc(p.id)}" ${p.items.length ? "" : "disabled"}>Starten</button>
-      </section>`).join("")}</div>` : `<section class="card"><h3>Erstelle dein erstes Workout</h3><p class="muted">Lege zum Beispiel „Oberkörper“ an und füge deine Übungen hinzu. Beim Training trägst du dann Gewicht und Wiederholungen ein.</p></section>`)
+      </section>`).join("")}</div>` : "")
     + `<div class="row wrap actions"><button class="btn grow ${db.plans.length ? "" : "main"}" data-act="new-plan">Workout erstellen</button><button class="btn grow" data-act="start">Ohne Vorlage starten</button></div>`
     + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent)}` : "");
 }
