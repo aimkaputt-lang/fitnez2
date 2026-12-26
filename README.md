@@ -28,4 +28,4 @@ Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt k
 
 ## Bilder und Übungstexte
 
-Exercise data by [RepDB](https://repdb.co). Die Bilder und die meisten Anleitungen stammen aus der kostenlosen Fassung von RepDB. Bedingungen: [images/LICENSE.md](images/LICENSE.md). Der Quellenhinweis muss in der App (Seite „Daten“) stehen bleiben.
+Exercise data by [RepDB](https://repdb.co). Die Bilder und Muskelangaben stammen aus der kostenlosen Fassung von RepDB, die Anleitungen wurden auf dieser Grundlage neu geschrieben. Bedingungen: [images/LICENSE.md](images/LICENSE.md). Der Quellenhinweis muss in der App (Seite „Daten“) stehen bleiben.

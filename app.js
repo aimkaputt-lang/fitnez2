@@ -362,7 +362,7 @@ function viewExercise(id) {
 function viewData() {
   return back("#/training", "Workouts") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig, zum Beispiel in „Dateien“ oder iCloud Drive.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
     <section class="card"><h3>Sicherung einlesen</h3><p class="muted">So überträgst du Daten auf ein anderes Gerät. Vorhandene Einträge bleiben erhalten. Gibt es einen Eintrag doppelt, gilt die neuere Fassung.</p><label class="btn full actions">Datei auswählen<input type="file" accept=".json,application/json" data-import hidden></label></section></div>
-    <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Bilder und die meisten Anleitungen: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
+    <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Bilder, Muskelangaben und Grundlage der Anleitungen: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
 }
 const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag existiert nicht mehr.</p>`;
 
