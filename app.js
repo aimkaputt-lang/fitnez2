@@ -257,7 +257,7 @@ function itemHead(i, ex, tail) {
     <button class="icon" data-act="remove-item" data-i="${i}" aria-label="${esc(ex.name)} entfernen">✕</button></div>${tail}`;
 }
 const moveButtons = (i, n, ex) => `<button class="icon" data-act="move" data-i="${i}" data-by="-1" aria-label="${esc(ex.name)} nach oben" ${i ? "" : "disabled"}>↑</button><button class="icon" data-act="move" data-i="${i}" data-by="1" aria-label="${esc(ex.name)} nach unten" ${i < n - 1 ? "" : "disabled"}>↓</button>`;
-let planId = "", planAt = 0;
+let planId = "", planAt = 0, sortedAt = 0;
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
   return `<section class="plan-page" aria-label="${name}"><div class="set-row set-head"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>
@@ -272,17 +272,73 @@ function showPlan(p) {
   planAt = Math.max(0, Math.min(planAt, p.items.length - 1));
   const id = `data-id="${esc(p.id)}"`, n = p.items.length;
   $("#plan-body").innerHTML = `<div class="row plan-head"><input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done"><button class="icon round" data-act="close-plan" aria-label="Schließen">✕</button></div>
-    <div class="row plan-top"><div class="strip">${p.items.map((it, i) => `<button data-act="show-item" data-i="${i}" aria-label="${esc(exercise(it.ex).name)}">${thumb(exercise(it.ex))}</button>`).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
+    <div class="row plan-top"><div class="strip">${p.items.map((it, i) => `<button data-act="show-item" data-i="${i}" aria-label="${esc(exercise(it.ex).name)}" title="Gedrückt halten zum Verschieben">${thumb(exercise(it.ex))}</button>`).join("") || `<span class="muted">Noch keine Übungen</span>`}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">+</button></div>
     <div class="plan-pages">${p.items.map((it, i) => planPage(it, i)).join("") || `<p class="muted center plan-page">Tippe oben auf das Plus, um Übungen hinzuzufügen.</p>`}</div>
     <div class="dlg-foot row"><button class="btn danger" data-act="delete-plan" ${id}>Löschen</button><button class="btn main grow" data-act="start" ${id} ${n ? "" : "disabled"}>Workout starten</button></div>`;
   if (!planDialog.open) planDialog.showModal();
   const pages = $(".plan-pages");
   pages.scrollLeft = planAt * pages.clientWidth;
   markItem("instant");
+  sortable($(".strip"));
   pages.addEventListener("scroll", () => {
     const at = Math.round(pages.scrollLeft / pages.clientWidth);
     if (at !== planAt && pages.children[at]) { planAt = at; markItem("smooth"); }
   }, { passive: true });
+}
+// Bild gedrückt halten und an eine andere Stelle ziehen.
+function sortable(strip) {
+  let timer = 0, drag = null, startX = 0, startY = 0, x = 0;
+  const buttons = [...strip.querySelectorAll("button")];
+  const stop = () => {
+    clearTimeout(timer);
+    if (!drag) return;
+    cancelAnimationFrame(drag.frame); drag = null;
+    strip.classList.remove("sorting");
+    buttons.forEach(b => { b.classList.remove("dragged"); b.style.transform = ""; });
+  };
+  const follow = () => {
+    const box = strip.getBoundingClientRect(), { from, step, el } = drag;
+    if (x < box.left + 36) strip.scrollLeft -= 6; else if (x > box.right - 36) strip.scrollLeft += 6;
+    const limit = [-from * step, (buttons.length - 1 - from) * step];
+    const dx = Math.max(limit[0], Math.min(limit[1], x - startX + strip.scrollLeft - drag.scroll));
+    drag.to = from + Math.round(dx / step);
+    el.style.transform = `translateX(${dx}px) scale(1.08)`;
+    buttons.forEach((b, i) => {
+      if (b !== el) b.style.transform = i > from && i <= drag.to ? `translateX(${-step}px)` : i < from && i >= drag.to ? `translateX(${step}px)` : "";
+    });
+    drag.frame = requestAnimationFrame(follow);
+  };
+  strip.addEventListener("pointerdown", e => {
+    const el = e.target.closest("button");
+    stop();
+    if (!el || !e.isPrimary || e.button || buttons.length < 2) return;
+    startX = x = e.clientX; startY = e.clientY;
+    timer = setTimeout(() => {
+      drag = { el, from: buttons.indexOf(el), to: buttons.indexOf(el), step: buttons[1].offsetLeft - buttons[0].offsetLeft, scroll: strip.scrollLeft };
+      strip.setPointerCapture(e.pointerId);
+      strip.classList.add("sorting"); el.classList.add("dragged");
+      navigator.vibrate?.(15);
+      follow();
+    }, 350);
+  });
+  strip.addEventListener("pointermove", e => {
+    x = e.clientX;
+    if (!drag && Math.hypot(x - startX, e.clientY - startY) > 8) clearTimeout(timer);
+  });
+  strip.addEventListener("pointerup", () => {
+    const done = drag;
+    stop();
+    if (!done) return;
+    sortedAt = Date.now();
+    if (done.to === done.from) return;
+    const p = target(), active = p.items[planAt], left = strip.scrollLeft;
+    p.items.splice(done.to, 0, ...p.items.splice(done.from, 1));
+    planAt = p.items.indexOf(active);
+    changed(p); $(".strip").scrollLeft = left;
+  });
+  strip.addEventListener("pointercancel", stop);
+  strip.addEventListener("touchmove", e => { if (drag) e.preventDefault(); }, { passive: false });
+  strip.addEventListener("contextmenu", e => e.preventDefault());
 }
 function markItem(behavior) {
   const strip = $(".strip"), all = strip.querySelectorAll("button"), on = all[planAt];
@@ -469,7 +525,7 @@ const actions = {
     db.plans.push(p); save(); go(link("plan", p.id));
   },
   "close-plan"() { planDialog.close(); },
-  "show-item"(b) { const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
+  "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
   "plan-add-set"(b) { const p = target(), { sets } = p.items[+b.dataset.i]; sets.push({ ...sets.at(-1) }); changed(p); },
   "plan-del-set"(b) {
     const p = target(), i = +b.dataset.i, { sets } = p.items[i];
