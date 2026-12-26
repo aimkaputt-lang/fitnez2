@@ -13,6 +13,13 @@ self.addEventListener("activate", e => {
     .then(() => self.clients.claim()));
 });
 
+// GitHub erlaubt 10 Minuten Zwischenspeichern. Ohne diese Änderung zeigt Neuladen so lange die alte Fassung.
+function noStore(res) {
+  const headers = new Headers(res.headers);
+  headers.set("Cache-Control", "no-store");
+  return new Response(res.body, { status: res.status, statusText: res.statusText, headers });
+}
+
 // Erst Netz (für Updates), nach 1,5 Sekunden oder offline aus dem Speicher.
 self.addEventListener("fetch", e => {
   const { request } = e;
@@ -28,15 +35,23 @@ self.addEventListener("fetch", e => {
     return;
   }
   const key = request.mode === "navigate" ? "./" : request;
-  const network = fetch(request.url, { cache: "no-cache" }).then(async res => {
-    if (res.ok) await (await caches.open(CACHE)).put(key, res.clone());
-    return res;
-  });
-  e.waitUntil(network.catch(() => {}));
-  e.respondWith((async () => {
+  // Die Seite hat die alte Fassung: beim Nachsehen immer, beim Laden nur nach Ablauf der Wartezeit.
+  let old = request.url.endsWith("?check");
+  const url = request.url.replace(/\?check$/, "");
+  const network = fetch(url, { cache: "no-cache" });
+  e.waitUntil(network.then(async res => {
+    if (!res.ok) return;
+    const fresh = res.clone(), copy = res.clone(), cache = await caches.open(CACHE), entry = key === "./" ? key : url;
+    const before = await cache.match(entry);
+    const changed = before && await before.text() !== await copy.text();
+    await cache.put(entry, fresh);
+    if (changed && old) for (const c of await self.clients.matchAll()) c.postMessage("update");
+  }).catch(() => {}));
+  const answer = (async () => {
     const cached = await (await caches.open(CACHE)).match(key, { ignoreSearch: true });
     if (!cached) return network;
-    const timeout = new Promise(r => setTimeout(r, 1500, cached));
+    const timeout = new Promise(r => setTimeout(() => { old = true; r(cached); }, 1500));
     return Promise.race([network.then(r => r.ok ? r : cached, () => cached), timeout]);
-  })());
+  })();
+  e.respondWith(answer.then(noStore));
 });

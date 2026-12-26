@@ -825,6 +825,20 @@ navigator.storage?.persist?.().catch(() => {});
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   navigator.serviceWorker.register("sw.js").catch(() => {});
   navigator.serviceWorker.ready.then(saveImages).catch(() => {});
+  navigator.serviceWorker.addEventListener("message", e => { if (e.data === "update") { outdated = true; updateApp(); } });
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden || !navigator.serviceWorker.controller) return;
+    for (const f of ["./", "styles.css", "exercises.js", "guide.js", "app.js"]) fetch(f + "?check").catch(() => {});
+  });
+  addEventListener("hashchange", () => setTimeout(updateApp));
+}
+// Lädt die neue Version, aber nicht mitten in einer Eingabe und höchstens alle 30 Sekunden.
+let outdated = false;
+function updateApp() {
+  if (!outdated || $("dialog[open]") || document.activeElement?.matches("input, select, textarea")) return;
+  if (Date.now() - (sessionStorage.getItem("fitnez2.reload") || 0) < 30000) return;
+  sessionStorage.setItem("fitnez2.reload", Date.now());
+  location.reload();
 }
 // Lädt alle Übungsbilder nach und nach, damit sie auch ohne Internet da sind.
 async function saveImages() {
