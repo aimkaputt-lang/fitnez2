@@ -245,8 +245,10 @@ const dataLink = `<a class="btn" href="#/data">Daten</a>`;
 
 const dots = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
 
+const RECENT_KEY = KEY + ".zuletzt-zu", recentClosed = () => localStorage.getItem(RECENT_KEY) === "1";
+
 function viewTraining() {
-  const recent = sorted().filter(s => s.free).slice(0, 3);
+  const recent = sorted().filter(s => s.free).slice(0, 4), closed = recentClosed();
   return head("Workouts")
     + (db.active ? `<a class="card live" href="#/workout"><span>${esc(db.active.name)} läuft seit ${duration(db.active)}</span><span>Weiter ›</span></a>` : "")
     + `<h2>Eigene Workouts</h2><div class="cats">
@@ -254,9 +256,11 @@ function viewTraining() {
       <button class="cat-tile" data-act="start">${picture("play")}<span>Ohne Vorlage starten</span></button>
       ${db.plans.map(p => `<div class="cat-tile plan-tile"><button class="plan-open" data-act="ask-start" data-id="${esc(p.id)}">${planPicture(p)}<span>${esc(p.name || "Neues Workout")}</span><span class="muted">${p.items.length ? `${p.items.length} ${p.items.length === 1 ? "Übung" : "Übungen"}` : "Noch keine Übungen"}</span></button>
         <button class="icon more" data-act="plan-menu" data-id="${esc(p.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(p.name || "Neues Workout")}">${dots}</button></div>`).join("")}</div>`
-    + (recent.length ? `<h2>Zuletzt trainiert</h2>${sessionList(recent, true)}` : "");
+    + (recent.length ? `<h2 class="fold"><button data-act="toggle-recent" aria-expanded="${!closed}" aria-controls="recent">Zuletzt trainiert${sign("M5 9l7 7 7-7")}</button></h2>
+      <div class="cats" id="recent" ${closed ? "hidden" : ""}>${recent.map(s => `<div class="cat-tile plan-tile"><a class="plan-open" href="${link("session", s.id)}">${planPicture(s)}<span>${esc(s.name)}</span><span class="muted">${day(s.start, { weekday: "short", day: "numeric", month: "short" })}</span></a>
+        <button class="icon more" data-act="session-menu" data-id="${esc(s.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(s.name)} vom ${day(s.start)}">${dots}</button></div>`).join("")}</div>` : "");
 }
-const sessionList = (list, more) => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a>${more ? `<button class="icon more" data-act="session-menu" data-id="${esc(s.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(s.name)} vom ${day(s.start)}">${dots}</button>` : ""}</li>`).join("")}</ul>`;
+const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
 
 function itemHead(i, ex, tail) {
   return `<div class="row"><a class="grow row item-link" href="${link("exercise", ex.id)}" aria-label="${esc(ex.name)}: Anleitung ansehen">${thumb(ex)}<span class="grow"><h3>${esc(ex.name)}</h3><span class="muted">${esc(ex.gear)}</span></span></a>
@@ -621,6 +625,11 @@ const actions = {
     const id = esc(b.dataset.id);
     openMenu(b, `<button data-act="edit-plan" data-id="${id}">Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">Löschen</button>`);
   },
+  "toggle-recent"(b) {
+    const close = !$("#recent").hidden;
+    $("#recent").hidden = close; b.setAttribute("aria-expanded", !close);
+    try { localStorage.setItem(RECENT_KEY, close ? "1" : "0"); } catch {}
+  },
   "session-menu"(b) { openMenu(b, `<button data-act="to-plan" data-id="${esc(b.dataset.id)}">Als Workout hinzufügen</button>`); },
   "edit-plan"(b) { menu.close(); go(link("plan", b.dataset.id)); },
   async "delete-plan"(b) {
@@ -782,7 +791,7 @@ document.addEventListener("click", e => {
 // Hellt das angetippte Element kurz auf.
 function flash(el) {
   if (!el || el.disabled) return;
-  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
+  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name, .fold button")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
   const tile = el.matches(".plan-open") && el.closest(".plan-tile");
   for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
 }
