@@ -282,8 +282,7 @@ function livePage(it, i, start) {
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
 const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
-const emptyStrip = `<span class="ghost"></span>`.repeat(4);
-const carousel = (items, page) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("") || emptyStrip}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button></div></div>
+const carousel = (items, page) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("")}</div><button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button></div></div>
     <div class="plan-pages">${items.map((it, i) => `<section class="plan-page" aria-label="${esc(exercise(it.ex, it.name).name)}">${page(it, i)}</section>`).join("") || `<section class="plan-page"></section>`}</div>`;
 const nameInput = p => `<input class="title-input grow" data-plan-name value="${esc(p.name)}" placeholder="Name eingeben" aria-label="Name des Workouts" maxlength="60" autocomplete="off" enterkeyhint="done">`;
 function viewCreate(id) {
