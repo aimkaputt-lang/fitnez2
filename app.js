@@ -450,7 +450,6 @@ function filterExercises(q, cat) {
   });
 }
 const clearButton = `<button type="button" class="clear" data-act="clear-search" aria-label="Suche leeren">${cross}</button>`;
-const catSelect = cat => `<select class="field cat-select" data-cat aria-label="Kategorie auswählen"><option value="">Alle Kategorien</option>${CATEGORIES.map(c => `<option ${c === cat ? "selected" : ""}>${c}</option>`).join("")}</select>`;
 function exerciseList(q, cat, picked) {
   const found = filterExercises(q, cat);
   if (!found.length) return `<p>Keine Übung gefunden.</p><button class="btn" data-act="new-ex">Eigene Übung anlegen</button>`;
@@ -462,10 +461,13 @@ function exerciseList(q, cat, picked) {
     }).join("")}</ul>` : "";
   }).join("");
 }
-const categoryTiles = () => `<div class="cats">
+const categoryTiles = picking => {
+  const tile = (c, name, key) => { const inner = `${picture(key)}<span>${name}</span>`; return picking ? `<button class="cat-tile" data-act="pick-cat" data-pick="${c}">${inner}</button>` : `<a class="cat-tile" href="${link("category", c)}">${inner}</a>`; };
+  return `<div class="cats">
   <button class="cat-tile" data-act="new-ex">${picture("add")}<span>Eigene Übung</span></button>
-  <a class="cat-tile" href="${link("category", "alle")}">${picture("all")}<span>Alle Übungen</span></a>
-  ${TILE_ORDER.map(c => `<a class="cat-tile" href="${link("category", c)}">${picture(c)}<span>${c}</span></a>`).join("")}</div>`;
+  ${tile("alle", "Alle Übungen", "all")}
+  ${TILE_ORDER.map(c => tile(c, c, c)).join("")}</div>`;
+};
 const listResults = () => route().view === "category" || listQuery.trim() ? exerciseList(listQuery, listCat) : categoryTiles();
 function openList(hash, cat) {
   if (listHash !== hash) listQuery = "";
@@ -518,17 +520,20 @@ function render() {
 // Ohne focus() markiert der Browser beim Öffnen den ersten Knopf.
 function openDialog(d) { if (!d.open) d.showModal(); d.focus(); }
 let picker = null;
-function openPicker() {
-  picker = { q: "", cat: "", picked: [] };
-  dialog.innerHTML = `<div class="dlg-head"><div class="row"><h2 class="grow" style="margin:0">Übungen hinzufügen</h2><button class="icon" data-act="close" aria-label="Schließen">${cross}</button></div>
-    <div class="clearable"><input class="field" type="search" data-picker-search placeholder="Name, Muskel oder Gerät suchen" aria-label="Übungen suchen" autocomplete="off">${clearButton}</div>${catSelect("")}</div>
-    <div class="dlg-body" id="presults"></div><div class="dlg-foot row"><button class="btn" data-act="new-ex">Eigene</button><button class="btn main grow" data-act="add-picked"></button></div>`;
+function openPicker(state) {
+  picker = state || { q: "", cat: "", picked: [] };
+  const { cat } = picker;
+  dialog.innerHTML = `<div class="dlg-head">${cat
+    ? `<header class="bar"><button class="icon" data-act="pick-cat" data-pick="" aria-label="Zurück zu den Kategorien">‹</button><h1>${cat === "alle" ? "Alle Übungen" : cat}</h1><button class="icon" data-act="new-ex" aria-label="Eigene Übung anlegen">${plus}</button></header>`
+    : `<div class="row"><h2 class="grow" style="margin:0">Übungen hinzufügen</h2><button class="icon" data-act="close" aria-label="Schließen">${cross}</button></div>`}
+    <div class="clearable"><input class="field" type="search" data-picker-search value="${esc(picker.q)}" placeholder="${cat && cat !== "alle" ? `In ${cat} suchen` : "Name, Muskel oder Gerät suchen"}" aria-label="Übungen suchen" autocomplete="off">${clearButton}</div></div>
+    <div class="dlg-body" id="presults"></div><div class="dlg-foot row"><button class="btn main grow" data-act="add-picked"></button></div>`;
   updatePicker();
   openDialog(dialog);
 }
 function updatePicker(keepList) {
-  if (!keepList) $("#presults").innerHTML = exerciseList(picker.q, picker.cat, picker.picked);
-  const b = $("[data-act=add-picked]"), n = picker.picked.length;
+  const { q, cat, picked } = picker, n = picked.length, b = $("[data-act=add-picked]");
+  if (!keepList) $("#presults").innerHTML = cat || q.trim() ? exerciseList(q, cat === "alle" ? "" : cat, picked) : categoryTiles(true);
   b.disabled = !n;
   b.textContent = n ? `${n} ${n === 1 ? "Übung" : "Übungen"} hinzufügen` : "Hinzufügen";
 }
@@ -676,7 +681,7 @@ const actions = {
     changed(t, false); refreshRow(row, t, i, s);
   },
   pause(b) { b.classList.toggle("paused"); },
-  pick: openPicker,
+  pick() { openPicker(); },
   toggle(b) {
     const id = b.dataset.id, at = picker.picked.indexOf(id), on = at < 0;
     if (on) picker.picked.push(id); else picker.picked.splice(at, 1);
@@ -692,7 +697,8 @@ const actions = {
     }));
     dialog.close(); changed(t);
   },
-  close() { dialog.close(); },
+  close() { if (picker && $("#dialog form")) openPicker(picker); else dialog.close(); },
+  "pick-cat"(b) { openPicker({ ...picker, q: "", cat: b.dataset.pick }); },
   "ask-yes"() { closeAsk(true); },
   "ask-no"() { closeAsk(false); },
   "clear-search"(b) {
@@ -799,9 +805,7 @@ document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
-  else if ("cat" in d) {
-    picker.cat = el.value; updatePicker(); $("#presults").scrollTop = 0;
-  } else if ("progress" in d) { chosenExercise = el.value; render(); }
+  else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("date" in d) {
     const s = target(), t = new Date(el.value).getTime();
     if (!Number.isFinite(t) || t > Date.now()) { toast("Bitte ein Datum wählen, das nicht in der Zukunft liegt."); return render(); }
@@ -818,8 +822,7 @@ document.addEventListener("submit", e => {
   const ex = { id: "eigen-" + uid(), name, cat: f.get("cat"), gear: f.get("gear").trim() || "Eigene Übung", type: f.get("type"), tags: "eigene", custom: true };
   db.custom.push(ex); save();
   if (picker) {
-    const picked = [...picker.picked, ex.id];
-    openPicker(); picker.picked = picked; picker.q = name; $("[data-picker-search]").value = name; updatePicker();
+    openPicker({ q: name, cat: "", picked: [...picker.picked, ex.id] });
   } else { dialog.close(); go(link("exercise", ex.id)); }
 });
 function showTip(e) {
