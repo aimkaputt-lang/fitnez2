@@ -101,6 +101,7 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .thumb .pic { width: 88%; }
 .ex-list { display: grid; gap: 12px; background: none; border: 0; border-radius: 0; overflow: visible; }
 .ex-list li { border: 1px solid var(--line) !important; border-radius: 28px; overflow: hidden; background: var(--card); }
+.ex-list .letter { grid-column: 1 / -1; margin-top: 10px; padding: 0 4px 4px; border: 0 !important; border-bottom: 1px solid var(--accent) !important; border-radius: 0; background: none; color: var(--accent); font-size: 18px; font-weight: 700; }
 .ex-list .item { height: 100%; min-height: 96px; padding: 0 16px 0 0; gap: 14px; }
 .ex-list .thumb { align-self: stretch; width: 96px; height: auto; min-height: 96px; border-radius: 0; border-right: 1px solid var(--line); }
 .ex-list b { font-size: 18px; line-height: 1.25; }

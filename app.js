@@ -484,14 +484,18 @@ function filterExercises(q, cat) {
   });
 }
 const clearButton = `<button type="button" class="clear" data-act="clear-search" aria-label="Suche leeren">${cross}</button>`;
+const initial = name => name.trim().normalize("NFD")[0].toUpperCase();
 function exerciseList(q, cat, picked) {
   const found = filterExercises(q, cat);
   if (!found.length) return `<p>Keine Übung gefunden.</p><button class="btn" data-act="new-ex">Eigene Übung anlegen</button>`;
   return CATEGORIES.map(c => {
     const group = found.filter(e => e.cat === c);
+    let last = "";
     return group.length ? `<h2 class="cat${cat === c ? " sr" : ""}">${c} <span class="muted">${group.length}</span></h2><ul class="list ex-list">${group.map(e => {
       const text = `${thumb(e)}<span class="grow"><b>${esc(e.name)}</b><span class="muted">${esc(regions(e))}</span></span>`;
-      return `<li>${picked ? `<button class="item" data-act="toggle" data-id="${esc(e.id)}" aria-pressed="${picked.includes(e.id)}">${text}<span class="mark">${picked.includes(e.id) ? tick : plus}</span></button>` : `<a class="item" href="${link("exercise", e.id)}">${text}<span class="muted">›</span></a>`}</li>`;
+      const first = initial(e.name), letter = q.trim() || first === last ? "" : `<li class="letter">${esc(first)}</li>`;
+      last = first;
+      return `${letter}<li>${picked ? `<button class="item" data-act="toggle" data-id="${esc(e.id)}" aria-pressed="${picked.includes(e.id)}">${text}<span class="mark">${picked.includes(e.id) ? tick : plus}</span></button>` : `<a class="item" href="${link("exercise", e.id)}">${text}<span class="muted">›</span></a>`}</li>`;
     }).join("")}</ul>` : "";
   }).join("");
 }
