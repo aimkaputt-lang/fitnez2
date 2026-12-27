@@ -89,9 +89,10 @@ const sorted = () => [...db.sessions].sort((a, b) => b.start - a.start);
 const hasData = (s, type) => s.r > 0 || (type === "cardio" && s.w > 0);
 const validSets = item => item.sets.filter(s => hasData(s, exercise(item.ex).type));
 const setCount = s => s.items.reduce((n, i) => n + validSets(i).length, 0);
-// Bei unterstützten Übungen ist das eingestellte Gewicht eine Hilfe und kein bewegtes Gewicht.
+// Bei unterstützten Übungen ist das eingestellte Gewicht eine Hilfe und kein bewegtes Gewicht. Weniger ist dort besser.
+const assisted = id => id.startsWith("unterstuetzte-");
 const volume = s => s.items.reduce((sum, i) => {
-  if (i.ex.startsWith("unterstuetzte-")) return sum;
+  if (assisted(i.ex)) return sum;
   const type = exercise(i.ex).type;
   return type === "kg" || type === "bw" ? sum + validSets(i).reduce((v, x) => v + (x.w || 0) * x.r, 0) : sum;
 }, 0);
@@ -112,6 +113,7 @@ function metric(id, hist) {
   const type = exercise(id).type;
   const distance = type === "cardio" && hist.some(h => h.sets.some(s => s.w > 0));
   const key = type === "kg" || distance ? "w" : "r";
+  if (assisted(id)) return { key, low: true, unit: "kg", title: "Geringste Unterstützung" };
   return {
     key, unit: { kg: "kg", bw: "Wdh.", time: "Sek.", cardio: distance ? "km" : "Min." }[type],
     title: { kg: "Schwerstes Gewicht", bw: "Meiste Wiederholungen in einem Satz", time: "Längste Zeit in einem Satz", cardio: distance ? "Längste Strecke" : "Längste Zeit" }[type]
@@ -151,7 +153,8 @@ function chart(points, unit, kind) {
 }
 function progressChart(id) {
   const hist = historyOf(id), m = metric(id, hist);
-  const points = hist.slice(0, 30).reverse().map(h => ({ t: h.session.start, v: Math.max(...h.sets.map(s => s[m.key] || 0)) }));
+  const points = hist.map(h => ({ t: h.session.start, sets: m.low ? h.sets.filter(s => s.w != null) : h.sets })).filter(h => h.sets.length).slice(0, 30).reverse()
+    .map(h => ({ t: h.t, v: Math[m.low ? "min" : "max"](...h.sets.map(s => s[m.key] || 0)) }));
   return `<h3>${m.title} (${m.unit})</h3>${points.length ? chart(points, m.unit, "line") : `<p class="muted">Noch keine Einträge.</p>`}`;
 }
 
@@ -522,7 +525,8 @@ function viewExercise(id) {
   const hist = historyOf(id), named = db.sessions.flatMap(s => s.items).find(i => i.ex === id);
   const ex = exercise(id, named?.name);
   if (ex.missing && !named) return notFound();
-  const m = metric(id, hist), best = hist.flatMap(h => h.sets).reduce((a, b) => !a || (b[m.key] || 0) > (a[m.key] || 0) || (b[m.key] === a[m.key] && b.r > a.r) ? b : a, null);
+  const m = metric(id, hist), value = s => m.low ? -(s.w ?? Infinity) : s[m.key] || 0;
+  const best = hist.flatMap(h => h.sets).reduce((a, b) => !a || value(b) > value(a) || (value(b) === value(a) && b.r > a.r) ? b : a, null);
   const pages = [["Übung", `<div class="split"><div>${demo(ex)}</div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`]];
   if (hist.length) pages.push(["Werte", `<h2>Deine Werte</h2><section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>`],
     ["Verlauf", `<h2>Verlauf</h2><ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>`]);
