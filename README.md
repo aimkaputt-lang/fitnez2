@@ -28,7 +28,7 @@ Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt k
 
 ## Bilder und Übungstexte
 
-Die Zeichnungen stammen aus [Workout Guide](https://github.com/bryllim/workout-guide) von Bryl Lim, teilweise nach [Everkinetic](https://github.com/everkinetic/data), und stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Details: [images/LICENSE.md](images/LICENSE.md).
+Die Figuren sind eingefärbte Bearbeitungen von Zeichnungen aus [Workout Guide](https://github.com/bryllim/workout-guide) von Bryl Lim und [Everkinetic](https://github.com/everkinetic/data) und stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Details: [images/LICENSE.md](images/LICENSE.md).
 
 Exercise data by [RepDB](https://repdb.co). Die Muskelangaben stammen aus der kostenlosen Fassung von RepDB, die Anleitungen wurden auf dieser Grundlage neu geschrieben. Bedingungen: [LICENSE-RepDB.md](LICENSE-RepDB.md).
 

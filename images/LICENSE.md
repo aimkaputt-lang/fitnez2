@@ -1,78 +1,8 @@
-# Übungszeichnungen
+# Farbige Figuren (`figuren/`)
 
-Zeichnungen aus [Workout Guide](https://github.com/bryllim/workout-guide), erstellt von [Bryl Lim](https://bryllim.com), Lizenz [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Bearbeitungen von Zeichnungen aus [Workout Guide](https://github.com/bryllim/workout-guide), erstellt von [Bryl Lim](https://bryllim.com), und [Everkinetic](https://github.com/everkinetic/data). Beide stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), die Figuren hier ebenfalls.
 
-Änderungen für diese App: Größe, Ausschnitt, Position und Helligkeit angepasst, in WebP umgewandelt, in drei Bildern lose Striche entfernt. Die geänderten Zeichnungen stehen ebenfalls unter CC BY-SA 4.0.
-
-Die folgenden Zeichnungen sind Bearbeitungen von Vorlagen aus [Everkinetic](https://github.com/everkinetic/data), ebenfalls CC BY-SA 4.0:
-
-- `assisted-dip-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0171-tension.svg
-- `back-extension-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0103-tension.svg
-- `barbell-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0026-tension.svg
-- `bench-dip-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0162-tension.svg
-- `bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0042-tension.svg
-- `bicep-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0224-tension.svg
-- `cable-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0212-tension.svg
-- `cable-fly-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0048-tension.svg
-- `cable-front-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0008-tension.svg
-- `chest-dip-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0054-tension.svg
-- `chin-up-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0090-tension.svg
-- `close-grip-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0049-tension.svg
-- `close-grip-lat-pulldown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0096-tension.svg
-- `concentration-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0220-tension.svg
-- `crunch-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0291-tension.svg
-- `deadlift-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0099-tension.svg
-- `decline-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0051-tension.svg
-- `dip-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0172-tension.svg
-- `dumbbell-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0055-tension.svg
-- `dumbbell-fly-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0056-tension.svg
-- `dumbbell-overhead-tricep-extension-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0194-tension.svg
-- `dumbbell-shrug-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0005-tension.svg
-- `ez-bar-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0226-tension.svg
-- `front-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0033-tension.svg
-- `front-squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0138-tension.svg
-- `glute-bridge-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0109-tension.svg
-- `good-morning-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0101-tension.svg
-- `hack-squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0123-tension.svg
-- `hammer-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0227-tension.svg
-- `incline-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0043-tension.svg
-- `incline-dumbbell-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0214-tension.svg
-- `incline-dumbbell-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0061-tension.svg
-- `inverted-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0086-tension.svg
-- `lateral-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg
-- `leg-extension-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0142-tension.svg
-- `leg-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0127-tension.svg
-- `leg-press-calf-raise-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0273-tension.svg
-- `lying-leg-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0117-tension.svg
-- `machine-chest-press-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0066-tension.svg
-- `preacher-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0236-tension.svg
-- `pull-up-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0087-tension.svg
-- `push-up-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0077-tension.svg
-- `reverse-crunch-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0287-tension.svg
-- `reverse-lunge-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0129-tension.svg
-- `romanian-deadlift-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0118-tension.svg
-- `rope-hammer-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0216-tension.svg
-- `rope-tricep-pushdown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0206-tension.svg
-- `seated-calf-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0279-tension.svg
-- `seated-leg-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0119-tension.svg
-- `seated-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0025-tension.svg
-- `side-plank-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0113-tension.svg
-- `skull-crusher-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0183-tension.svg
-- `smith-machine-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0078-tension.svg
-- `smith-machine-squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0124-tension.svg
-- `squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0122-tension.svg
-- `standing-calf-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0282-tension.svg
-- `step-up-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0137-tension.svg
-- `straight-arm-pulldown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0092-tension.svg
-- `t-bar-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0029-tension.svg
-- `tricep-kickback-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0204-tension.svg
-- `tricep-pushdown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0205-tension.svg
-- `upright-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0014-tension.svg
-- `walking-lunge-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0121-tension.svg
-
-## Farbige Figuren (`figuren/`)
-
-Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Linien reduziert, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Jeweils `-1.webp` und `-2.webp`, `dead-hang` nur `-1.webp`.
+Änderungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Linien reduziert, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Übungen mit Bewegung haben `-1.webp` und `-2.webp`, die übrigen nur `-1.webp`.
 
 - `bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0042-F`, `0042-S`)
 - `schraegbankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0043-F`, `0043-S`)
@@ -236,3 +166,71 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `kindhaltung`: Workout Guide, `childs-pose`
 - `katze-kuh`: Workout Guide, `cat-cow-stretch`
 - `herabschauender-hund`: Workout Guide, `pike-push-up`
+
+## Vorlagen innerhalb von Workout Guide
+
+Diese Zeichnungen aus Workout Guide beruhen selbst auf Everkinetic (CC BY-SA 4.0):
+
+- `assisted-dip`: https://github.com/everkinetic/data/blob/main/dist/svg/0171-tension.svg
+- `back-extension`: https://github.com/everkinetic/data/blob/main/dist/svg/0103-tension.svg
+- `barbell-row`: https://github.com/everkinetic/data/blob/main/dist/svg/0026-tension.svg
+- `bench-dip`: https://github.com/everkinetic/data/blob/main/dist/svg/0162-tension.svg
+- `bench-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0042-tension.svg
+- `bicep-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0224-tension.svg
+- `cable-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0212-tension.svg
+- `cable-fly`: https://github.com/everkinetic/data/blob/main/dist/svg/0048-tension.svg
+- `cable-front-raise`: https://github.com/everkinetic/data/blob/main/dist/svg/0008-tension.svg
+- `chest-dip`: https://github.com/everkinetic/data/blob/main/dist/svg/0054-tension.svg
+- `chin-up`: https://github.com/everkinetic/data/blob/main/dist/svg/0090-tension.svg
+- `close-grip-bench-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0049-tension.svg
+- `close-grip-lat-pulldown`: https://github.com/everkinetic/data/blob/main/dist/svg/0096-tension.svg
+- `concentration-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0220-tension.svg
+- `crunch`: https://github.com/everkinetic/data/blob/main/dist/svg/0291-tension.svg
+- `deadlift`: https://github.com/everkinetic/data/blob/main/dist/svg/0099-tension.svg
+- `decline-bench-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0051-tension.svg
+- `dip`: https://github.com/everkinetic/data/blob/main/dist/svg/0172-tension.svg
+- `dumbbell-bench-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0055-tension.svg
+- `dumbbell-fly`: https://github.com/everkinetic/data/blob/main/dist/svg/0056-tension.svg
+- `dumbbell-overhead-tricep-extension`: https://github.com/everkinetic/data/blob/main/dist/svg/0194-tension.svg
+- `dumbbell-shrug`: https://github.com/everkinetic/data/blob/main/dist/svg/0005-tension.svg
+- `ez-bar-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0226-tension.svg
+- `front-raise`: https://github.com/everkinetic/data/blob/main/dist/svg/0033-tension.svg
+- `front-squat`: https://github.com/everkinetic/data/blob/main/dist/svg/0138-tension.svg
+- `glute-bridge`: https://github.com/everkinetic/data/blob/main/dist/svg/0109-tension.svg
+- `good-morning`: https://github.com/everkinetic/data/blob/main/dist/svg/0101-tension.svg
+- `hack-squat`: https://github.com/everkinetic/data/blob/main/dist/svg/0123-tension.svg
+- `hammer-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0227-tension.svg
+- `incline-bench-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0043-tension.svg
+- `incline-dumbbell-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0214-tension.svg
+- `incline-dumbbell-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0061-tension.svg
+- `inverted-row`: https://github.com/everkinetic/data/blob/main/dist/svg/0086-tension.svg
+- `lateral-raise`: https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg
+- `leg-extension`: https://github.com/everkinetic/data/blob/main/dist/svg/0142-tension.svg
+- `leg-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0127-tension.svg
+- `leg-press-calf-raise`: https://github.com/everkinetic/data/blob/main/dist/svg/0273-tension.svg
+- `lying-leg-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0117-tension.svg
+- `machine-chest-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0066-tension.svg
+- `preacher-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0236-tension.svg
+- `pull-up`: https://github.com/everkinetic/data/blob/main/dist/svg/0087-tension.svg
+- `push-up`: https://github.com/everkinetic/data/blob/main/dist/svg/0077-tension.svg
+- `reverse-crunch`: https://github.com/everkinetic/data/blob/main/dist/svg/0287-tension.svg
+- `reverse-lunge`: https://github.com/everkinetic/data/blob/main/dist/svg/0129-tension.svg
+- `romanian-deadlift`: https://github.com/everkinetic/data/blob/main/dist/svg/0118-tension.svg
+- `rope-hammer-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0216-tension.svg
+- `rope-tricep-pushdown`: https://github.com/everkinetic/data/blob/main/dist/svg/0206-tension.svg
+- `seated-calf-raise`: https://github.com/everkinetic/data/blob/main/dist/svg/0279-tension.svg
+- `seated-leg-curl`: https://github.com/everkinetic/data/blob/main/dist/svg/0119-tension.svg
+- `seated-row`: https://github.com/everkinetic/data/blob/main/dist/svg/0025-tension.svg
+- `side-plank`: https://github.com/everkinetic/data/blob/main/dist/svg/0113-tension.svg
+- `skull-crusher`: https://github.com/everkinetic/data/blob/main/dist/svg/0183-tension.svg
+- `smith-machine-bench-press`: https://github.com/everkinetic/data/blob/main/dist/svg/0078-tension.svg
+- `smith-machine-squat`: https://github.com/everkinetic/data/blob/main/dist/svg/0124-tension.svg
+- `squat`: https://github.com/everkinetic/data/blob/main/dist/svg/0122-tension.svg
+- `standing-calf-raise`: https://github.com/everkinetic/data/blob/main/dist/svg/0282-tension.svg
+- `step-up`: https://github.com/everkinetic/data/blob/main/dist/svg/0137-tension.svg
+- `straight-arm-pulldown`: https://github.com/everkinetic/data/blob/main/dist/svg/0092-tension.svg
+- `t-bar-row`: https://github.com/everkinetic/data/blob/main/dist/svg/0029-tension.svg
+- `tricep-kickback`: https://github.com/everkinetic/data/blob/main/dist/svg/0204-tension.svg
+- `tricep-pushdown`: https://github.com/everkinetic/data/blob/main/dist/svg/0205-tension.svg
+- `upright-row`: https://github.com/everkinetic/data/blob/main/dist/svg/0014-tension.svg
+- `walking-lunge`: https://github.com/everkinetic/data/blob/main/dist/svg/0121-tension.svg

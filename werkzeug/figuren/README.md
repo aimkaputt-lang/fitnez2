@@ -1,6 +1,6 @@
 # Farbige Figuren
 
-Skripte zum Einfärben der Strichzeichnungen. Die App nutzt sie nicht. Die fertigen Bilder liegen in `images/figuren/` und sind noch nicht in der App eingebunden, das passiert erst, wenn alle Gruppen fertig sind.
+Skripte zum Einfärben der Strichzeichnungen. Die App nutzt sie nicht. Die fertigen Bilder liegen in `images/figuren/`.
 
 1. `flaeche.py` nummeriert die geschlossenen Flächen einer Zeichnung.
 2. Je Gruppe legt eine Datei (z. B. `brust.py`) fest, welche Fläche Haut, Hose, Metall usw. ist und wo die Muskeln liegen.
