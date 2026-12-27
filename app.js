@@ -238,10 +238,10 @@ function instructions(ex) {
   if (!g.text) return "";
   const list = (tag, items) => `<${tag}>${items.map(t => `<li>${esc(t)}</li>`).join("")}</${tag}>`;
   return `<div class="guide">
-    <section class="card"><h3>Beschreibung</h3><p>${esc(g.text)}</p></section>
-    <section class="card do"><h3>Ausführung</h3>${list("ol", g.steps)}</section>
-    ${g.tips.length ? `<section class="card watch"><h3>Darauf achten</h3>${list("ul", g.tips)}</section>` : ""}
-    <section class="card"><h3>Trainierte Muskeln</h3><p>${[...g.main, ...g.also].join(", ")}</p></section></div>`;
+    <section><h3>Beschreibung</h3><p>${esc(g.text)}</p></section>
+    <section class="do"><h3>Ausführung</h3>${list("ol", g.steps)}</section>
+    ${g.tips.length ? `<section class="watch"><h3>Darauf achten</h3>${list("ul", g.tips)}</section>` : ""}
+    <section><h3>Trainierte Muskeln</h3><p>${[...g.main, ...g.also].join(", ")}</p></section></div>`;
 }
 
 /* ---------- Ansichten ---------- */
@@ -528,12 +528,11 @@ function viewExercise(id) {
   if (ex.missing && !named) return notFound();
   const m = metric(id, hist), value = s => m.low ? -(s.w ?? Infinity) : s[m.key] || 0;
   const best = hist.flatMap(h => h.sets).reduce((a, b) => !a || value(b) > value(a) || (value(b) === value(a) && b.r > a.r) ? b : a, null);
-  const top = `<header class="ex-name"><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></header>`;
   if (tabId !== id) { tabId = id; tabAt = 0; }
-  const tabs = [["Übersicht", `<div class="split"><div>${demo(ex)}${top}</div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`],
-    ["Statistik", top + (best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>` : `<p class="muted">Noch keine Einträge.</p>`)],
-    ["Verlauf", top + (hist.length ? `<ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : `<p class="muted">Noch keine Einträge.</p>`)]];
-  return `<a class="icon back-arrow" href="${cameFrom || listHash}" aria-label="Zurück">‹</a>`
+  const tabs = [["Übersicht", `<div class="split"><div>${demo(ex)}<p class="muted center">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</p></div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`],
+    ["Statistik", best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>` : `<p class="muted">Noch keine Einträge.</p>`],
+    ["Verlauf", hist.length ? `<ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : `<p class="muted">Noch keine Einträge.</p>`]];
+  return `<header class="bar"><a class="icon back-arrow" href="${cameFrom || listHash}" aria-label="Zurück">‹</a><h1>${esc(ex.name)}</h1></header>`
     + `<div class="tabs">${tabs.map(([n], i) => `<button data-act="ex-tab" data-i="${i}" aria-pressed="${i === tabAt}">${n}</button>`).join("")}</div>${tabs[tabAt][1]}`;
 }
 function viewData() {
