@@ -521,31 +521,20 @@ function viewCategory(id) {
   const cat = id === "alle" ? "" : id;
   return `<header class="bar"><a class="icon" href="#/exercises" aria-label="Zurück zu Übungen">‹</a><h1>${cat || "Alle Übungen"}</h1><button class="icon" data-act="new-ex" aria-label="Eigene Übung anlegen">${plus}</button></header>` + openList(link("category", id), cat);
 }
+let tabId = "", tabAt = 0;
 function viewExercise(id) {
   const hist = historyOf(id), named = db.sessions.flatMap(s => s.items).find(i => i.ex === id);
   const ex = exercise(id, named?.name);
   if (ex.missing && !named) return notFound();
   const m = metric(id, hist), value = s => m.low ? -(s.w ?? Infinity) : s[m.key] || 0;
   const best = hist.flatMap(h => h.sets).reduce((a, b) => !a || value(b) > value(a) || (value(b) === value(a) && b.r > a.r) ? b : a, null);
-  const pages = [["Übung", `<div class="split"><div>${demo(ex)}</div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`]];
-  if (hist.length) pages.push(["Werte", `<h2>Deine Werte</h2><section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>`],
-    ["Verlauf", `<h2>Verlauf</h2><ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>`]);
-  return (cameFrom ? back(cameFrom, "Zurück") : back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen"))) + `<header class="head"><div><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div></header>
-    ${pages.length > 1 ? `<div class="plan-pages ex-pages">${pages.map(([n, html]) => `<section class="plan-page" aria-label="${n}">${html}</section>`).join("")}</div><div class="dots">${pages.map(([n], i) => `<button data-act="show-page" data-i="${i}" aria-label="${n}"></button>`).join("")}</div>` : pages[0][1]}`;
-}
-// Übung, Werte und Verlauf nebeneinander. Die Punkte zeigen, welche Seite gerade zu sehen ist.
-let swipeId = "", swipeAt = 0;
-function startSwipe(id, scrolled) {
-  const pages = $(".ex-pages"), dots = document.querySelectorAll(".dots button");
-  if (swipeId !== id) { swipeId = id; swipeAt = 0; scrolled = 0; }
-  const mark = () => dots.forEach((b, i) => i === swipeAt ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
-  pages.scrollLeft = swipeAt * pages.clientWidth;
-  pages.children[swipeAt].scrollTop = scrolled;
-  mark();
-  pages.addEventListener("scroll", () => {
-    const at = Math.round(pages.scrollLeft / pages.clientWidth);
-    if (at !== swipeAt && pages.children[at]) { swipeAt = at; mark(); }
-  }, { passive: true });
+  const top = `<header class="ex-name"><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></header>`;
+  if (tabId !== id) { tabId = id; tabAt = 0; }
+  const tabs = [["Übersicht", `<div class="split"><div>${demo(ex)}${top}</div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`],
+    ["Statistik", top + (best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>` : `<p class="muted">Noch keine Einträge.</p>`)],
+    ["Verlauf", top + (hist.length ? `<ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : `<p class="muted">Noch keine Einträge.</p>`)]];
+  return (cameFrom ? back(cameFrom, "Zurück") : back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen")))
+    + `<div class="tabs">${tabs.map(([n], i) => `<button data-act="ex-tab" data-i="${i}" aria-pressed="${i === tabAt}">${n}</button>`).join("")}</div>${tabs[tabAt][1]}`;
 }
 function viewData() {
   return back("#/stats", "Statistik") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
@@ -558,14 +547,11 @@ const isPlanView = view => view === "plan" || view === "create";
 function render() {
   const { view, id } = route(), found = db.plans.find(p => p.id === id), plan = view === "plan" && found, created = view === "create" && found;
   const views = { training: viewTraining, plan: plan ? viewTraining : notFound, create: viewCreate, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
-  const scrolled = document.querySelectorAll(".plan-pages:not(.ex-pages) .plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active, session = view === "session" && db.sessions.find(s => s.id === id);
-  const read = document.querySelector(".ex-pages")?.children[swipeAt]?.scrollTop || 0;
+  const scrolled = document.querySelectorAll(".plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active, session = view === "session" && db.sessions.find(s => s.id === id);
   main.classList.toggle("live-page", !!(live || created || session));
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
-  const swipe = !!$(".ex-pages");
-  main.classList.toggle("swipe-page", swipe);
-  if (swipe) startSwipe(id, read); else if (view !== "session") swipeId = "";
+  if (view !== "exercise" && view !== "session") tabId = "";
   if (plan) showPlan(plan);
   else { if (planDialog.open) planDialog.close(); $("#plan-body").innerHTML = ""; }
   if (plan || created) startCarousel(found.id, found.items, 0, scrolled);
@@ -667,7 +653,7 @@ const actions = {
     db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
   },
   "close-plan"() { planDialog.close(); },
-  "show-page"(b) { const pages = $(".ex-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
+  "ex-tab"(b) { tabAt = +b.dataset.i; render(); scrollTo(0, 0); },
   "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
   "plan-add-set"(b) { const p = target(), { sets } = p.items[+b.dataset.i]; sets.push({ ...sets.at(-1) }); changed(p); },
   async "plan-del-set"(b) {

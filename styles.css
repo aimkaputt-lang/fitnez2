@@ -188,15 +188,11 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
-.swipe-page { display: flex; flex-direction: column; height: 100dvh; padding-bottom: calc(66px + var(--nav-gap)); }
-.ex-pages { margin: 0 -16px; overscroll-behavior: auto contain; }
-.ex-pages .plan-page { padding: 0 16px 32px; }
-.ex-pages h2 { margin-top: 4px; }
-.ex-pages .chart { touch-action: pan-x pan-y; }
-.dots { flex: none; display: flex; justify-content: center; }
-.dots button { width: 24px; height: 30px; padding: 0; border: 0; background: none; box-shadow: none !important; }
-.dots button::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: var(--body); transition: background .2s; }
-.dots button[aria-current]::before { background: var(--ink); }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 14px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.tabs button { min-height: 42px; padding: 0 4px; border: 0; border-radius: 15px; background: none; color: var(--muted); font-weight: 600; }
+.tabs [aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
+.ex-name { margin: 14px 0 0; }
+.tabs + .ex-name { margin: 0 0 14px; }
 html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .create-head { justify-content: space-between; }
 .create-head h1 { margin: 0; font-size: 20px; }
