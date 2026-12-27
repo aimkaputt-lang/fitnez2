@@ -23,7 +23,7 @@ const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : 
 const count = (v, fallback, max) => Math.min(max, Math.max(1, Math.round(num(v) || fallback)));
 
 // Pause nach dem Satz in Sekunden, in Schritten von 15. Kurzzeitig stand sie an der Übung statt am Satz.
-const REST_STEP = 15, REST_MAX = 600;
+const REST_STEP = 15, REST_MAX = 600, REST_NEW = 120;
 function restOf(set, item) {
   const rest = Math.min(REST_MAX, Math.round((num(set.rest) ?? num(item?.rest) ?? 0) / REST_STEP) * REST_STEP);
   return rest ? { rest } : {};
@@ -31,7 +31,7 @@ function restOf(set, item) {
 // Früher stand in Vorlagen nur die Anzahl der Sätze und ein gemeinsames Ziel.
 function planSets(i) {
   const sets = arr(i.sets).slice(0, 20).map(x => ({ w: num(x.w), r: num(x.r), ...restOf(x, i) }));
-  return sets.length ? sets : Array.from({ length: count(i.sets, 3, 20) }, () => ({ w: null, r: num(i.reps) }));
+  return sets.length ? sets : Array.from({ length: count(i.sets, 3, 20) }, () => ({ w: null, r: num(i.reps), ...restOf({}, i) }));
 }
 function cleanSession(s) {
   const start = num(s.start) || Date.now();
@@ -747,7 +747,7 @@ const actions = {
     if (Array.isArray(it.sets) && it.sets.some(s => s.w != null || s.r != null) && !await ask("Übung entfernen?", "Alle eingetragenen Sätze dieser Übung werden gelöscht.", "Entfernen")) return;
     t.items.splice(+b.dataset.i, 1); changed(t);
   },
-  "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], next = nextSet(t.items[+b.dataset.i], t.start); sets.push({ ...newSets(1)[0], tw: next.w, tr: next.r, ...(sets.length && restOf(sets.at(-1))) }); changed(t); },
+  "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], next = nextSet(t.items[+b.dataset.i], t.start); sets.push({ ...newSets(1)[0], tw: next.w, tr: next.r, ...(sets.length ? restOf(sets.at(-1)) : { rest: REST_NEW }) }); changed(t); },
   async "del-set"(b) {
     const t = target(), sets = t.items[+b.dataset.i].sets, last = sets.at(-1);
     if ((last.w != null || last.r != null) && !await ask("Letzten Satz entfernen?", "Er enthält schon Werte.", "Entfernen")) return;
@@ -788,7 +788,7 @@ const actions = {
     planAt = t.items.length;
     t.items.push(...picker.picked.map(id => {
       const n = exercise(id).type === "cardio" ? 1 : 3;
-      return plan ? { ex: id, sets: planSets({ sets: n }) } : newItem(id, newSets(n));
+      return plan ? { ex: id, sets: planSets({ sets: n, rest: REST_NEW }) } : newItem(id, newSets(n).map(x => ({ ...x, rest: REST_NEW })));
     }));
     dialog.close(); changed(t);
   },
