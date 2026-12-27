@@ -298,7 +298,7 @@ function pauseTick() {
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
-      + `<button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">${cross}</button>` + restCell(x, i, k), cls: "timed" }, name)).join("")
+      + `<button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">${cross}</button>`, cls: "timed" }, name) + restCell(x, i, k)).join("")
     + addRow(it.sets, name, "plan-add-set", i, it.sets.at(-1))
     + `<button class="btn danger full" data-act="remove-item" data-i="${i}">Übung entfernen</button>`;
 }
@@ -310,7 +310,7 @@ function nextSet(it, start) {
 function livePage(it, i, start) {
   const ex = exercise(it.ex, it.name), t = TYPES[ex.type], name = esc(ex.name), ph = placeholders(it, start), last = historyOf(it.ex, start)[0];
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, cls: x.done ? "timed done" : "timed", no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
-      + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` + restCell(x, i, k) }, name)).join("")
+      + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` }, name) + restCell(x, i, k)).join("")
     + addRow(it.sets, name, "add-set", i, nextSet(it, start))
     + (last ? `<p class="muted center">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : "")
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
