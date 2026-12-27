@@ -69,3 +69,25 @@ Die folgenden Zeichnungen sind Bearbeitungen von Vorlagen aus [Everkinetic](http
 - `tricep-pushdown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0205-tension.svg
 - `upright-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0014-tension.svg
 - `walking-lunge-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0121-tension.svg
+
+## Farbige Figuren (`figuren/`)
+
+Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Linien reduziert, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Jeweils `-1.webp` und `-2.webp`.
+
+- `bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0042-F`, `0042-S`)
+- `schraegbankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0043-F`, `0043-S`)
+- `negativ-bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0051-F`, `0051-S`)
+- `kurzhantel-bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0055-F`, `0055-S`)
+- `kurzhantel-schraegbankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0061-F`, `0061-S`)
+- `fliegende`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0056-F`, `0056-S`)
+- `schraege-fliegende`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0062-F`, `0062-S`)
+- `kurzhantel-ueberzuege`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0079-F`, `0079-S`)
+- `brustpresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0066-F`, `0066-S`)
+- `schraege-brustpresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0084-F`, `0084-S`)
+- `bankdruecken-multipresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0078-F`, `0078-S`)
+- `cable-crossover`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0048-F`, `0048-S`)
+- `liegestuetze`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0077-F`, `0077-S`)
+- `liegestuetze-mit-erhoehten-fuessen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0075-F`, `0075-S`)
+- `brust-dips`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0054-F`, `0054-S`)
+- `butterfly`: Workout Guide, `pec-deck`
+- `erhoehte-liegestuetze`: Workout Guide, `incline-push-up`
