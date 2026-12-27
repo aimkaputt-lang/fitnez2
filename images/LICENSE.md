@@ -21,7 +21,8 @@ Bearbeitungen von Zeichnungen aus [Workout Guide](https://github.com/bryllim/wor
 - `brust-dips`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0054-F`, `0054-S`)
 - `butterfly`: Workout Guide, `pec-deck`
 - `erhoehte-liegestuetze`: Workout Guide, `incline-push-up`
-- `klimmzuege`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0087-F`, `0087-S`)
+- `klimmzuege-normal`: Workout Guide, `negative-pull-up`
+- `klimmzuege-breit`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0087-F`, `0087-S`)
 - `klimmzuege-im-untergriff`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0089-F`, `0089-S`)
 - `klimmzuege-im-neutralgriff`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0090-F`, `0090-S`)
 - `unterstuetzte-klimmzuege`: Workout Guide, `assisted-pull-up`

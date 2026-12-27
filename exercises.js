@@ -27,7 +27,8 @@ Dip-Maschine (Brust)|Maschine|kg|dips seated chest dip machine dipmaschine unter
 Unterstützte Dips (Brust)|Maschine|kg|dip-maschine dipmaschine assistenzmaschine kniepolster kniend assisted dips chest
 Brust-Dips|Körpergewicht|bw|chest dips barrenstütz`,
   "Rücken": `
-Klimmzüge|Körpergewicht|bw|pull up pullup
+Klimmzüge (normal)|Körpergewicht|bw|pull up pullup normaler griff enger griff eng schulterbreit obergriff|klimmzuege
+Klimmzüge (breit)|Körpergewicht|bw|wide grip pull up pullup breiter griff weiter griff obergriff
 Klimmzüge Untergriff|Körpergewicht|bw|chin up klimmzüge im untergriff|klimmzuege-im-untergriff
 Klimmzüge Neutralgriff|Körpergewicht|bw|neutral grip pull up klimmzüge im neutralgriff|klimmzuege-im-neutralgriff
 Unterstützte Klimmzüge|Maschine|kg|assisted pull up
