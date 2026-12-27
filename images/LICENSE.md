@@ -212,3 +212,18 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `kabel-crunches`: Workout Guide, `cable-crunch`
 - `holzhacker-am-kabel`: Workout Guide, `cable-woodchop`
 - `pallof-press`: Workout Guide, `banded-pallof-press`, `cable-pallof-hold`
+- `laufen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`running`)
+- `laufband`: Workout Guide, `running`
+- `gehen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`walking`)
+- `radfahren`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`road-bike`)
+- `ergometer`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`stationary-bike`)
+- `spinning`: Workout Guide, `cycling`
+- `crosstrainer`: Workout Guide, `elliptical`
+- `rudergeraet-ausdauer`: Workout Guide, `rowing`
+- `stairmaster`: Workout Guide, `stair-climber`
+- `schwimmen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`swimming`)
+- `seilspringen`: Workout Guide, `jump-rope`
+- `burpees`: Workout Guide, `burpee`
+- `hampelmaenner`: Workout Guide, `jumping-jack`
+- `bear-crawl`: Workout Guide, `bear-crawl`
+- `battle-ropes`: Workout Guide, `battle-ropes`

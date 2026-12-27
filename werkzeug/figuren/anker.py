@@ -29,4 +29,8 @@ ANKER={
 'wg:reverse-crunch:21':(.45,.4,1,1,.8,1.25),'wg:bicycle-crunch:31':(.2,.5,.8,1,1.2,1.3),'wg:lying-leg-raise:31':(0,.6,.6,1,.8,1.25),
 'wg:hanging-leg-raise:31':(0,0,1,.45,.85,1.15),'wg:hanging-knee-raise:31':(0,0,1,.4,.85,1.15),'wg:v-up:32':('fest',.72,95,40),
 'wg:mountain-climber:21':(.5,.5,1,1,.92,.98),'wg:russian-twist:13':(0,0,1,1,1,1),'wg:dead-bug:31':(0,.3,.6,1,.6,1.2),
-'wg:fire-hydrant/3~bird-dog/1:12':(.4,.3,1,1,.5,1.3),'wg:cable-woodchop:31':(.6,0,1,1,.8,1.2),'wg:banded-pallof-press:31':(0,.5,1,1,.85,1.15)}
+'wg:fire-hydrant/3~bird-dog/1:12':(.4,.3,1,1,.5,1.3),'wg:cable-woodchop:31':(.6,0,1,1,.8,1.2),'wg:banded-pallof-press:31':(0,.5,1,1,.85,1.15),
+# Cardio, Dehnen
+'wg:running:13':(.3,.5,1,1,.9,1.1),'wg:cycling:13':(.2,.6,1,1,.9,1.1),'wg:elliptical:13':(.2,.6,1,1,.9,1.1),'wg:rowing:31':(.4,.3,1,1,.9,1.1),
+'wg:stair-climber:13':(0,.5,1,1,.9,1.1),'wg:jump-rope:13':(.2,.2,.8,1,.9,1.15),'wg:burpee:13':('fest',1,0,0),'wg:jumping-jack:31':(.2,.2,.8,.6,.9,1.2),
+'wg:bear-crawl:12':(0,0,1,1,.8,1.2),'wg:battle-ropes:12':(0,.5,.6,1,.8,1.2),'wg:cat-cow-stretch:13':(0,.6,1,1,.8,1.2)}

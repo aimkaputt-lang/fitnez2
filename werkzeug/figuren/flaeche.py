@@ -11,6 +11,8 @@ def roh(q):
             a=np.asarray(Image.open(f'{WG}'+f.replace('/','/frame-')+'.png').convert('RGBA')).astype(float);c=a[...,3]*a[...,:3].mean(2)/255
             c=np.clip(c/np.percentile(c[c>25],85),0,1);o.append((255-c*255).astype('uint8'))
         return o
+    if q.startswith('e:'):   # Everkinetic-Einzelbild, z. B. "e:running"
+        a=Image.open(E+q[2:]+'.ai.png').convert('RGBA');b=Image.new('RGBA',a.size,'white');b.alpha_composite(a);return [np.asarray(b.convert('L'))]
     if q.endswith('b'): return [beine(a) for a in roh(q[:-1]+'+-S+-F')]
     o=[]
     for t in q.split('+')[1:] and [q.split('+')[0]+x for x in q.split('+')[1:]] or [q+'-F',q+'-S']:

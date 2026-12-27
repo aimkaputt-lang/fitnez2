@@ -25,6 +25,10 @@ def render(g,sp,gr=None):
                 if m[y,x] and k: mk[m]=NAMEN.index(c)+1;break
             else: print('Punkt trifft nichts',(x,y))
         D=np.minimum(D,D2)
+    for k,b,*f in sp.get('rad',()):   # Rad: Reifen als Ring, innen frei
+        m=T[k];y,x=np.nonzero(m^cv2.erode(m.astype('uint8'),np.ones((3,3))).astype(bool));w=(x>=f[0][0])&(x<=f[0][1])&(y>=f[0][2])&(y<=f[0][3]) if f else x>=0
+        r_=np.zeros((N,N),np.uint8);cv2.ellipse(r_,cv2.fitEllipse(cv2.convexHull(np.stack([x[w],y[w]],1).astype(np.int32))),1,b)
+        mk[m]=1;mk[(r_>0)&(cv2.dilate(m.astype('uint8'),np.ones((9,9)))>0)]=NAMEN.index('metall')+1
     for c,p,b in sp.get('pkt',()): cv2.polylines(mk,[np.array(p,np.int32)],False,NAMEN.index(c)+1,b)
     lab=watershed(-D,mk)-1
     nb,lb,sb,_=cv2.connectedComponentsWithStats((lab==0).astype('uint8'))
