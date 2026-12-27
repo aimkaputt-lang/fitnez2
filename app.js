@@ -9,7 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), menu = $("#menu"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
+const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -610,7 +610,7 @@ const actions = {
   },
   "plan-menu"(b) {
     const id = esc(b.dataset.id);
-    openMenu(b, `<button data-act="edit-plan" data-id="${id}">Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">Löschen</button>`);
+    openMenu(b, `<button data-act="edit-plan" data-id="${id}">${pen}Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">${cross}Löschen</button>`);
   },
   "toggle-recent"(b) {
     const close = !$("#recent").hidden;
@@ -619,7 +619,7 @@ const actions = {
   },
   "session-menu"(b) {
     const id = esc(b.dataset.id);
-    openMenu(b, `<button data-act="to-plan" data-id="${id}">Als Workout hinzufügen</button>` + ("full" in b.dataset ? `<button class="no" data-act="delete-session" data-id="${id}">Löschen</button>` : ""));
+    openMenu(b, `<button data-act="to-plan" data-id="${id}">${plus}Als Workout hinzufügen</button>` + ("full" in b.dataset ? `<button class="no" data-act="delete-session" data-id="${id}">${cross}Löschen</button>` : ""));
   },
   "edit-plan"(b) { menu.close(); go(link("plan", b.dataset.id)); },
   async "delete-plan"(b) {
