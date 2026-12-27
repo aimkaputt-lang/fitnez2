@@ -89,7 +89,9 @@ const sorted = () => [...db.sessions].sort((a, b) => b.start - a.start);
 const hasData = (s, type) => s.r > 0 || (type === "cardio" && s.w > 0);
 const validSets = item => item.sets.filter(s => hasData(s, exercise(item.ex).type));
 const setCount = s => s.items.reduce((n, i) => n + validSets(i).length, 0);
+// Bei unterstützten Übungen ist das eingestellte Gewicht eine Hilfe und kein bewegtes Gewicht.
 const volume = s => s.items.reduce((sum, i) => {
+  if (i.ex.startsWith("unterstuetzte-")) return sum;
   const type = exercise(i.ex).type;
   return type === "kg" || type === "bw" ? sum + validSets(i).reduce((v, x) => v + (x.w || 0) * x.r, 0) : sum;
 }, 0);

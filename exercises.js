@@ -24,6 +24,7 @@ Liegestütze|Körpergewicht|bw|push up pushup
 Erhöhte Liegestütze|Körpergewicht|bw|incline push up
 Liegestütze Füße erhöht|Körpergewicht|bw|decline push up liegestütze mit erhöhten füßen|liegestuetze-mit-erhoehten-fuessen
 Dip-Maschine (Brust)|Maschine|kg|dips seated chest dip machine dipmaschine untere brust
+Unterstützte Dips (Brust)|Maschine|kg|dip-maschine dipmaschine assistenzmaschine kniepolster kniend assisted dips chest
 Brust-Dips|Körpergewicht|bw|chest dips barrenstütz`,
   "Rücken": `
 Klimmzüge|Körpergewicht|bw|pull up pullup
@@ -107,6 +108,7 @@ Enges Bankdrücken|Langhantel|kg|close grip bench press
 Trizeps-Kickbacks|Kurzhantel|kg|kickback
 Trizeps-Maschine|Maschine|kg|triceps extension machine trizepsmaschine|trizepsmaschine
 Dip-Maschine (Trizeps)|Maschine|kg|dips seated triceps dip machine dipmaschine dip-maschine|dip-maschine
+Unterstützte Dips (Trizeps)|Maschine|kg|dip-maschine dipmaschine assistenzmaschine kniepolster kniend assisted dips triceps
 Trizeps-Dips|Körpergewicht|bw|barrenstütz
 Bank-Dips|Körpergewicht|bw|bench dips
 Enge Liegestütze|Körpergewicht|bw|diamond push up`,
