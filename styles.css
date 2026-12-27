@@ -207,7 +207,7 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .set-add .set-name { text-align: left; }
 .set-add > :not(.set-plus) { opacity: .55; }
 .set-row.timed { margin-bottom: 5px; }
-.set-rest { display: flex; align-items: center; justify-content: center; height: 36px; margin-bottom: 12px; border-radius: 18px; background: var(--well); }
+.set-rest { display: flex; align-items: center; justify-content: center; height: 36px; margin-bottom: 12px; border-radius: 18px; background: var(--well-card); }
 .set-rest button { width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: radial-gradient(circle, var(--soft) 13.5px, transparent 14px); color: var(--accent); font-size: 16px; }
 .set-rest button:active { box-shadow: none; filter: brightness(1.25); }
 .set-rest .sign, .rest-run .sign { display: block; margin: auto; }
