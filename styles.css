@@ -207,18 +207,15 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .set-add .set-name { text-align: left; }
 .set-add > :not(.set-plus) { opacity: .55; }
 .set-row.timed { margin-bottom: 5px; }
-.set-rest { display: flex; align-items: center; justify-content: center; height: 36px; margin-bottom: 12px; border-radius: 18px; background: var(--well-card); }
+.set-rest { display: flex; align-items: center; justify-content: center; height: 36px; margin-bottom: 12px; border-radius: 18px; }
 .set-rest button { width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: radial-gradient(circle, var(--soft) 13.5px, transparent 14px); color: var(--accent); font-size: 16px; }
 .set-rest button:active { box-shadow: none; filter: brightness(1.25); }
-.set-rest .sign, .rest-run .sign { display: block; margin: auto; }
+.set-rest .sign { display: block; margin: auto; }
 .set-rest select { width: 52px; height: 36px; padding: 0; border: 0; background: none; appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.set-rest b { width: 52px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
+.set-rest.running { background: linear-gradient(90deg, var(--green-line) var(--done, 0%), var(--well) 0); }
+.set-rest:not(.running) .run, .set-rest.running > :not(.run) { display: none; }
 .set-rest option { background: var(--card); }
-.rest-run { grid-template-columns: 48px minmax(0, 1fr) 112px 48px; }
-.rest-run button { padding: 0; border: 0; color: var(--accent); font-size: 22px; }
-.rest-run { margin: 0; border-color: var(--accent); overflow: hidden; background: linear-gradient(90deg, var(--tint) var(--left, 100%), var(--card) 0); }
-.rest-run b { text-align: center; font-size: 20px; font-variant-numeric: tabular-nums; }
-.rest-run button:last-child { font-size: 14px; }
-#pause[hidden], #live-foot[hidden] { display: none; }
 .set-plus { color: var(--accent); font-size: 28px; line-height: 1; }
 #menu { position: fixed; margin: 0; width: max-content; min-width: 160px; height: fit-content; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); overflow: hidden; box-shadow: 0 8px 24px #000a; }
 #menu .sign { flex: none; font-size: 18px; margin: 0; }

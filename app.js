@@ -44,7 +44,8 @@ function cleanSession(s) {
       // tw und tr sind die Werte aus der Vorlage. Früher gab es nur ein Ziel pro Übung (target).
       sets: arr(i.sets).map(x => {
         const tw = num(x.tw), tr = num(x.tr) ?? num(i.target);
-        return { w: num(x.w), r: num(x.r), done: !!x.done, ...(tw != null && { tw }), ...(tr != null && { tr }), ...restOf(x, i) };
+        return { w: num(x.w), r: num(x.r), done: !!x.done, ...(tw != null && { tw }), ...(tr != null && { tr }), ...restOf(x, i),
+          ...(num(x.pause?.end) && num(x.pause.total) && { pause: { end: x.pause.end, total: x.pause.total } }) };
       })
     }))
   };
@@ -61,7 +62,7 @@ function cleanData(d) {
       id: str(c.id), name: str(c.name), cat: CATEGORIES.includes(c.cat) ? c.cat : c.cat === "Unterarme" ? "Bizeps" : "Beine",
       gear: str(c.gear) || "Eigene Übung", type: Object.hasOwn(TYPES, c.type) ? c.type : "kg", tags: "eigene", custom: true
     })),
-    active: d.active && typeof d.active === "object" ? { ...cleanSession(d.active), ...(num(d.active.pause?.end) && num(d.active.pause.total) && { pause: { end: d.active.pause.end, total: d.active.pause.total } }) } : null,
+    active: d.active && typeof d.active === "object" ? cleanSession(d.active) : null,
     backup: num(d.backup)
   };
 }
@@ -273,9 +274,9 @@ const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row
 const setHead = (t, cls = "") => `<div class="set-row set-head ${cls}"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
 const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
 const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-function restCell(set, i, k) {
+function restCell(set, i, k, live) {
   const now = set.rest || 0, at = `data-i="${i}" data-k="${k}"`;
-  return `<div class="set-rest"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button></div>`;
+  return `<div class="set-rest"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button>${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><button class="run" data-act="pause-more" aria-label="15 Sekunden länger">${plus}</button>` : ""}</div>`;
 }
 // Folgende Sätze mit derselben Pause ändern sich mit, so reicht eine Eingabe im ersten Satz.
 function setRest({ i, k }, change) {
@@ -286,14 +287,24 @@ function setRest({ i, k }, change) {
   }
   changed(t, false);
 }
-// Die laufende Pause ersetzt im Training die Fußzeile.
+// Läuft eine Pause, füllt sich die Leiste unter dem abgehakten Satz.
+function runningPause() {
+  for (const [i, it] of (db.active?.items || []).entries()) for (const [k, set] of it.sets.entries()) if (set.pause) return { set, i, k };
+}
+function endPause() { const run = runningPause(); if (run) delete run.set.pause; }
 function pauseTick() {
-  const p = db.active?.pause, bar = $("#pause");
-  const left = p ? Math.ceil((p.end - Date.now()) / 1000) : 0;
-  if (p && left <= 0) { delete db.active.pause; save(); toast("Pause vorbei"); }
-  if (!bar) return;
-  bar.hidden = left <= 0; $("#live-foot").hidden = left > 0;
-  if (left > 0) { bar.querySelector("b").textContent = clock(left); bar.style.setProperty("--left", `${Math.min(100, left / p.total * 100)}%`); }
+  const run = runningPause();
+  let cell = null;
+  if (run) {
+    const { end, total } = run.set.pause, left = (end - Date.now()) / 1000;
+    if (left <= 0) { endPause(); save(); toast("Pause vorbei"); }
+    else if (route().view === "workout" && (cell = $(`[data-rest][data-i="${run.i}"][data-k="${run.k}"]`)?.parentElement)) {
+      cell.querySelector("b").textContent = clock(Math.ceil(left));
+      cell.style.setProperty("--done", `${Math.max(0, 100 - left / total * 100)}%`);
+    }
+  }
+  document.querySelectorAll(".set-rest.running").forEach(el => el !== cell && el.classList.remove("running"));
+  cell?.classList.add("running");
 }
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
@@ -310,7 +321,7 @@ function nextSet(it, start) {
 function livePage(it, i, start) {
   const ex = exercise(it.ex, it.name), t = TYPES[ex.type], name = esc(ex.name), ph = placeholders(it, start), last = historyOf(it.ex, start)[0];
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, cls: x.done ? "timed done" : "timed", no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
-      + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` }, name) + restCell(x, i, k)).join("")
+      + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` }, name) + restCell(x, i, k, true)).join("")
     + addRow(it.sets, name, "add-set", i, nextSet(it, start))
     + (last ? `<p class="muted center">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : "")
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
@@ -425,8 +436,7 @@ function viewWorkout() {
   if (!s) return back("#/training", "Workouts") + `<p>Gerade läuft kein Workout.</p>`;
   return `<header class="row live-head"><a class="icon" href="#/training" aria-label="Zurück zu Workouts">‹</a><div class="grow"><h1>${esc(s.name)}</h1><span class="muted" id="elapsed">${duration(s)}</span></div><button class="btn main" data-act="finish">Beenden</button></header>
     ${carousel(s.items, (it, i) => livePage(it, i, s.start))}
-    <div class="set-row rest-run" id="pause" hidden><button class="set-no" data-act="pause-end" aria-label="Pause beenden">${cross}</button><span class="set-name">Pause</span><b role="timer"></b><button class="set-no" data-act="pause-more" aria-label="15 Sekunden länger">+15</button></div>
-    <div class="dlg-foot row" id="live-foot"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
+    <div class="dlg-foot row"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
 }
 // Abgeschlossene Workouts sind nur zum Ansehen.
 const doneItems = s => s.items.map(it => ({ ...it, sets: validSets(it) })).filter(it => it.sets.length);
@@ -680,7 +690,7 @@ const actions = {
     if (!await ask("Workout beenden?", open ? `${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "", "Beenden", false)) return;
     s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true, ...restOf(x) })); });
     s.items = s.items.filter(i => i.sets.length);
-    s.end = s.updated = Date.now(); delete s.pause;
+    s.end = s.updated = Date.now();
     db.sessions.push(s); db.active = null;
     if (!save()) { db.sessions.pop(); db.active = s; return; }
     toast("Workout gespeichert"); go(link("session", s.id));
@@ -727,13 +737,13 @@ const actions = {
     s.done = !s.done;
     const row = b.closest(".set-row");
     for (const f of ["w", "r"]) row.querySelector(`[data-f="${f}"]`).value = inputNum(s[f]);
-    if (s.done && s.rest && !t.items.every(itemDone)) t.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
-    else delete t.pause;
+    endPause();
+    if (s.done && s.rest && !t.items.every(itemDone)) s.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
     changed(t, false); refreshRow(row, t, i, s); pauseTick();
   },
   "rest-step"(b) { setRest(b.dataset, old => old + b.dataset.by * REST_STEP); },
-  "pause-end"() { delete db.active.pause; save(); pauseTick(); },
-  "pause-more"() { const p = db.active.pause; if (p) { p.end += 15000; p.total += 15; save(); } pauseTick(); },
+  "pause-end"() { endPause(); save(); pauseTick(); },
+  "pause-more"() { const p = runningPause()?.set.pause; if (p) { p.end += 15000; p.total += 15; save(); } pauseTick(); },
   pause(b) { b.classList.toggle("paused"); },
   pick() { openPicker(); },
   toggle(b) {
@@ -900,7 +910,7 @@ addEventListener("hashchange", e => {
 addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); menu.close(); closeAsk(false); render(); } });
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "create", "workout"].includes(route().view)) render(); } });
-setInterval(() => { if (db.active?.pause) pauseTick(); }, 250);
+setInterval(() => { if (runningPause()) pauseTick(); }, 250);
 setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);
 
 render();
