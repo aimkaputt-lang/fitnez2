@@ -32,10 +32,11 @@ def render(g,sp,gr=None):
     for i,c in enumerate(NAMEN):
         if FARBE[c]: col[lab==i]=FARBE[c]
     haut=(lab==1).astype(np.float32)
-    for ps,f,k in ((sp.get('n',()),(218,92,76),.7),(sp.get('m',()),(206,38,40),.88)):
+    koerper=((lab==1)|(lab==2)).astype(np.float32)
+    for ps,f,k,wo in ((sp.get('n',()),(218,92,76),.7,haut),(sp.get('m',()),(206,38,40),.88,haut),(sp.get('nh',()),(190,84,92),.5,koerper),(sp.get('mh',()),(198,44,56),.75,koerper)):
         m=np.zeros((N,N),np.float32)
         for p in ps: cv2.fillPoly(m,[np.array(p,np.int32)],1.)
-        m=(cv2.GaussianBlur(m,(0,0),4.5)*haut)[...,None]*k;col=col*(1-m)+np.array(f,np.float32)*m
+        m=(cv2.GaussianBlur(m,(0,0),4.5)*wo)[...,None]*k;col=col*(1-m)+np.array(f,np.float32)*m
     col*=s[...,None]
     r=np.zeros((N,N),np.uint8);r[:-1]|=(lab[:-1]!=lab[1:]);r[:,:-1]|=(lab[:,:-1]!=lab[:,1:])
     nah=cv2.GaussianBlur(cv2.dilate(r,cv2.getStructuringElement(cv2.MORPH_ELLIPSE,(9,9))).astype(np.float32),(0,0),1.5)
@@ -57,7 +58,7 @@ if __name__=='__main__':
     os.makedirs('fertig',exist_ok=True)
     global eins
     def eins(i):
-        q,*sp=mod.S[i];gs=mod.QUELLE[i]() if i in getattr(mod,'QUELLE',{}) else [(g,None) for g in F.paar(q)]
+        q,*sp=mod.S[i];gs=mod.QUELLE[i]() if i in getattr(mod,'QUELLE',{}) else F.paar2(q)
         bl=Image.new('RGB',(2*N,N),(45,43,50))
         for j,((g,gr),s) in enumerate(zip(gs,sp)):
             o=Image.fromarray(np.roll(render(g,s,gr),s.get('dx',0),1));o.save(f'fertig/{i}-{j+1}.png');bl.paste(o,(j*N,0),o)

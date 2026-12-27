@@ -72,7 +72,7 @@ Die folgenden Zeichnungen sind Bearbeitungen von Vorlagen aus [Everkinetic](http
 
 ## Farbige Figuren (`figuren/`)
 
-Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Linien reduziert, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Jeweils `-1.webp` und `-2.webp`.
+Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Linien reduziert, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Jeweils `-1.webp` und `-2.webp`, `dead-hang` nur `-1.webp`.
 
 - `bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0042-F`, `0042-S`)
 - `schraegbankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0043-F`, `0043-S`)
@@ -91,3 +91,27 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `brust-dips`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0054-F`, `0054-S`)
 - `butterfly`: Workout Guide, `pec-deck`
 - `erhoehte-liegestuetze`: Workout Guide, `incline-push-up`
+- `klimmzuege`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0087-F`, `0087-S`)
+- `klimmzuege-im-untergriff`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0089-F`, `0089-S`)
+- `klimmzuege-im-neutralgriff`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0090-F`, `0090-S`)
+- `unterstuetzte-klimmzuege`: Workout Guide, `assisted-pull-up`
+- `umgekehrtes-rudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0086-F`, `0086-S`)
+- `latzug-zur-brust`: Workout Guide, `wide-grip-lat-pulldown`
+- `latzug-enger-griff`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0096-F`, `0096-S`)
+- `latzug-im-untergriff`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0093-F`, `0093-S`)
+- `ueberzuege-am-kabel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0092-F`, `0092-S`)
+- `rudern-am-kabelzug`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0025-F`, `0025-S`)
+- `langhantelrudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0026-F`, `0026-S`)
+- `pendlay-row`: Workout Guide, `pendlay-row`
+- `t-bar-rudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0029-F`, `0029-S`)
+- `kurzhantelrudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0024-F`, `0024-S`)
+- `rudermaschine-kraftgeraet`: Workout Guide, `machine-row`
+- `kreuzheben`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0099-F`, `0099-S`)
+- `rack-pulls`: Workout Guide, `rack-pull`
+- `good-mornings`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0101-F`, `0101-S`)
+- `hyperextensions`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0103-F`, `0103-S`)
+- `superman`: Workout Guide, `superman`
+- `shrugs-langhantel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0030-F`, `0030-S`)
+- `shrugs-kurzhantel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0005-F`, `0005-S`)
+- `dead-hang`: Workout Guide, `dead-hang`
+- `farmers-walk`: Workout Guide, `farmer-carry`
