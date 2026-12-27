@@ -22,14 +22,17 @@ const str = (v, max = 100) => typeof v === "string" ? v.slice(0, max) : "";
 const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
 const count = (v, fallback, max) => Math.min(max, Math.max(1, Math.round(num(v) || fallback)));
 
+// Pause nach dem Satz in Sekunden, in Schritten von 15. Kurzzeitig stand sie an der Übung statt am Satz.
+const REST_STEP = 15, REST_MAX = 600;
+function restOf(set, item) {
+  const rest = Math.min(REST_MAX, Math.round((num(set.rest) ?? num(item?.rest) ?? 0) / REST_STEP) * REST_STEP);
+  return rest ? { rest } : {};
+}
 // Früher stand in Vorlagen nur die Anzahl der Sätze und ein gemeinsames Ziel.
 function planSets(i) {
-  const sets = arr(i.sets).slice(0, 20).map(x => ({ w: num(x.w), r: num(x.r) }));
+  const sets = arr(i.sets).slice(0, 20).map(x => ({ w: num(x.w), r: num(x.r), ...restOf(x, i) }));
   return sets.length ? sets : Array.from({ length: count(i.sets, 3, 20) }, () => ({ w: null, r: num(i.reps) }));
 }
-// Pause nach jedem Satz einer Übung in Sekunden, in Schritten von 15.
-const REST_STEP = 15, REST_MAX = 600;
-const restOf = i => { const rest = Math.min(REST_MAX, Math.round((num(i.rest) || 0) / REST_STEP) * REST_STEP); return rest ? { rest } : {}; };
 function cleanSession(s) {
   const start = num(s.start) || Date.now();
   return {
@@ -37,11 +40,11 @@ function cleanSession(s) {
     // free: ohne Vorlage trainiert und noch nicht als Workout übernommen. Ältere Einträge sind nur am Namen erkennbar.
     free: typeof s.free === "boolean" ? s.free : s.name === "Freies Workout",
     items: arr(s.items).map(i => ({
-      ex: str(i.ex), name: str(i.name), ...restOf(i),
+      ex: str(i.ex), name: str(i.name),
       // tw und tr sind die Werte aus der Vorlage. Früher gab es nur ein Ziel pro Übung (target).
       sets: arr(i.sets).map(x => {
         const tw = num(x.tw), tr = num(x.tr) ?? num(i.target);
-        return { w: num(x.w), r: num(x.r), done: !!x.done, ...(tw != null && { tw }), ...(tr != null && { tr }) };
+        return { w: num(x.w), r: num(x.r), done: !!x.done, ...(tw != null && { tw }), ...(tr != null && { tr }), ...restOf(x, i) };
       })
     }))
   };
@@ -51,7 +54,7 @@ function cleanData(d) {
   return {
     plans: arr(d.plans).map(p => ({
       id: str(p.id) || uid(), name: str(p.name), updated: num(p.updated) || 0,
-      items: arr(p.items).map(i => ({ ex: str(i.ex), sets: planSets(i), ...restOf(i) }))
+      items: arr(p.items).map(i => ({ ex: str(i.ex), sets: planSets(i) }))
     })),
     sessions: arr(d.sessions).map(cleanSession),
     custom: arr(d.custom).filter(c => str(c.id) && str(c.name)).map(c => ({
@@ -270,15 +273,18 @@ const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row
 const setHead = (t, cls = "") => `<div class="set-row set-head ${cls}"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
 const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
 const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
-function restRow(it, i) {
-  const now = it.rest || 0;
-  return `<div class="set-row rest-row"><button class="set-no" data-act="rest-step" data-i="${i}" data-by="-1" aria-label="Pause kürzer">${minus}</button><span class="set-name">Pause</span>
-    <select data-rest data-i="${i}" aria-label="Pause nach jedem Satz">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, k) => k * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select>
-    <button class="set-no" data-act="rest-step" data-i="${i}" data-by="1" aria-label="Pause länger">${plus}</button></div>`;
+function restCell(set, i, k) {
+  const now = set.rest || 0, at = `data-i="${i}" data-k="${k}"`;
+  return `<div class="set-rest"><span>Pause</span><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button></div>`;
 }
-function setRest(item, sec) {
-  if (sec > 0) item.rest = Math.min(REST_MAX, sec); else delete item.rest;
-  changed(target(), false);
+// Folgende Sätze mit derselben Pause ändern sich mit, so reicht eine Eingabe im ersten Satz.
+function setRest({ i, k }, change) {
+  const t = target(), { sets } = t.items[+i], old = sets[+k].rest || 0, sec = Math.max(0, Math.min(REST_MAX, change(old)));
+  for (let n = +k; n < sets.length && (sets[n].rest || 0) === old; n++) {
+    if (sec) sets[n].rest = sec; else delete sets[n].rest;
+    $(`[data-rest][data-i="${i}"][data-k="${n}"]`).value = sec;
+  }
+  changed(t, false);
 }
 // Die laufende Pause ersetzt im Training die Fußzeile.
 function pauseTick() {
@@ -292,8 +298,8 @@ function pauseTick() {
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
-      + `<button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">${cross}</button>` }, name)).join("")
-    + addRow(it.sets, name, "plan-add-set", i, it.sets.at(-1)) + restRow(it, i)
+      + `<button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">${cross}</button>` + restCell(x, i, k), cls: "timed" }, name)).join("")
+    + addRow(it.sets, name, "plan-add-set", i, it.sets.at(-1))
     + `<button class="btn danger full" data-act="remove-item" data-i="${i}">Übung entfernen</button>`;
 }
 // Werte, die ein weiterer Satz im laufenden Training vorschlägt.
@@ -303,9 +309,9 @@ function nextSet(it, start) {
 }
 function livePage(it, i, start) {
   const ex = exercise(it.ex, it.name), t = TYPES[ex.type], name = esc(ex.name), ph = placeholders(it, start), last = historyOf(it.ex, start)[0];
-  return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, cls: x.done ? "done" : "", no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
-      + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` }, name)).join("")
-    + addRow(it.sets, name, "add-set", i, nextSet(it, start)) + restRow(it, i)
+  return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, cls: x.done ? "timed done" : "timed", no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
+      + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` + restCell(x, i, k) }, name)).join("")
+    + addRow(it.sets, name, "add-set", i, nextSet(it, start))
     + (last ? `<p class="muted center">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : "")
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
@@ -611,7 +617,7 @@ function target() {
 }
 function changed(obj, rerender = true) { if (obj) obj.updated = Date.now(); save(); if (rerender) render(); }
 const newSets = n => Array.from({ length: n }, () => ({ w: null, r: null, done: false }));
-const newItem = (id, sets, plan = {}) => ({ ex: id, name: exercise(id).name, sets, ...restOf(plan) });
+const newItem = (id, sets) => ({ ex: id, name: exercise(id).name, sets });
 
 const actions = {
   "new-plan"() {
@@ -661,7 +667,7 @@ const actions = {
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
     const p = db.plans.find(x => x.id === b.dataset.id), now = Date.now();
-    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, free: !p, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })), i)) : [] };
+    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, free: !p, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r, ...restOf(x) })))) : [] };
     save(); go("#/workout");
   },
   async finish() {
@@ -672,7 +678,7 @@ const actions = {
     }
     const open = total - filled;
     if (!await ask("Workout beenden?", open ? `${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "", "Beenden", false)) return;
-    s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true })); });
+    s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true, ...restOf(x) })); });
     s.items = s.items.filter(i => i.sets.length);
     s.end = s.updated = Date.now(); delete s.pause;
     db.sessions.push(s); db.active = null;
@@ -692,7 +698,7 @@ const actions = {
   "to-plan"(b) {
     const s = db.sessions.find(x => x.id === b.dataset.id);
     menu.close();
-    const p = { id: uid(), name: s.free ? "" : s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i), ...restOf(i) })) };
+    const p = { id: uid(), name: s.free ? "" : s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i) })) };
     s.free = false; s.updated = Date.now();
     db.plans.push(p); save(); go(link("plan", p.id));
   },
@@ -701,7 +707,7 @@ const actions = {
     if (Array.isArray(it.sets) && it.sets.some(s => s.w != null || s.r != null) && !await ask("Übung entfernen?", "Alle eingetragenen Sätze dieser Übung werden gelöscht.", "Entfernen")) return;
     t.items.splice(+b.dataset.i, 1); changed(t);
   },
-  "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], next = nextSet(t.items[+b.dataset.i], t.start); sets.push({ ...newSets(1)[0], tw: next.w, tr: next.r }); changed(t); },
+  "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], next = nextSet(t.items[+b.dataset.i], t.start); sets.push({ ...newSets(1)[0], tw: next.w, tr: next.r, ...(sets.length && restOf(sets.at(-1))) }); changed(t); },
   async "del-set"(b) {
     const t = target(), sets = t.items[+b.dataset.i].sets, last = sets.at(-1);
     if ((last.w != null || last.r != null) && !await ask("Letzten Satz entfernen?", "Er enthält schon Werte.", "Entfernen")) return;
@@ -721,15 +727,11 @@ const actions = {
     s.done = !s.done;
     const row = b.closest(".set-row");
     for (const f of ["w", "r"]) row.querySelector(`[data-f="${f}"]`).value = inputNum(s[f]);
-    if (s.done && item.rest && !t.items.every(itemDone)) t.pause = { end: Date.now() + item.rest * 1000, total: item.rest };
+    if (s.done && s.rest && !t.items.every(itemDone)) t.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
     else delete t.pause;
     changed(t, false); refreshRow(row, t, i, s); pauseTick();
   },
-  "rest-step"(b) {
-    const item = target().items[+b.dataset.i];
-    setRest(item, (item.rest || 0) + b.dataset.by * REST_STEP);
-    b.parentElement.querySelector("select").value = item.rest || 0;
-  },
+  "rest-step"(b) { setRest(b.dataset, old => old + b.dataset.by * REST_STEP); },
   "pause-end"() { delete db.active.pause; save(); pauseTick(); },
   "pause-more"() { const p = db.active.pause; if (p) { p.end += 15000; p.total += 15; save(); } pauseTick(); },
   pause(b) { b.classList.toggle("paused"); },
@@ -855,7 +857,7 @@ document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
-  else if ("rest" in d) setRest(target().items[+d.i], +el.value);
+  else if ("rest" in d) setRest(d, () => +el.value);
   else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
