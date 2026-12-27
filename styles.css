@@ -188,6 +188,15 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
+.swipe-page { display: flex; flex-direction: column; height: 100dvh; padding-bottom: calc(66px + var(--nav-gap)); }
+.ex-pages { margin: 0 -16px; overscroll-behavior: auto contain; }
+.ex-pages .plan-page { padding: 0 16px 32px; }
+.ex-pages h2 { margin-top: 4px; }
+.ex-pages .chart { touch-action: pan-x pan-y; }
+.dots { flex: none; display: flex; justify-content: center; }
+.dots button { width: 24px; height: 30px; padding: 0; border: 0; background: none; box-shadow: none !important; }
+.dots button::before { content: ""; display: block; width: 8px; height: 8px; margin: auto; border-radius: 50%; background: var(--body); transition: background .2s; }
+.dots button[aria-current]::before { background: var(--ink); }
 html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .create-head { justify-content: space-between; }
 .create-head h1 { margin: 0; font-size: 20px; }

@@ -523,12 +523,25 @@ function viewExercise(id) {
   const ex = exercise(id, named?.name);
   if (ex.missing && !named) return notFound();
   const m = metric(id, hist), best = hist.flatMap(h => h.sets).reduce((a, b) => !a || (b[m.key] || 0) > (a[m.key] || 0) || (b[m.key] === a[m.key] && b.r > a.r) ? b : a, null);
+  const pages = [["Übung", `<div class="split"><div>${demo(ex)}</div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`]];
+  if (hist.length) pages.push(["Werte", `<h2>Deine Werte</h2><section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>`],
+    ["Verlauf", `<h2>Verlauf</h2><ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>`]);
   return (cameFrom ? back(cameFrom, "Zurück") : back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen"))) + `<header class="head"><div><h1>${esc(ex.name)}</h1><span class="muted">${esc([ex.cat, ex.gear].filter(Boolean).join(", "))}</span></div></header>
-    <div class="split"><div>${demo(ex)}</div>${instructions(ex)}</div>
-    ${hist.length ? `<h2>Deine Werte</h2>` : ""}${best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section>` : ""}
-    ${hist.length ? `<section class="card actions">${progressChart(id)}</section>` : ""}
-    ${hist.length ? `<h2>Verlauf</h2><ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : ""}
-    ${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`;
+    ${pages.length > 1 ? `<div class="plan-pages ex-pages">${pages.map(([n, html]) => `<section class="plan-page" aria-label="${n}">${html}</section>`).join("")}</div><div class="dots">${pages.map(([n], i) => `<button data-act="show-page" data-i="${i}" aria-label="${n}"></button>`).join("")}</div>` : pages[0][1]}`;
+}
+// Übung, Werte und Verlauf nebeneinander. Die Punkte zeigen, welche Seite gerade zu sehen ist.
+let swipeId = "", swipeAt = 0;
+function startSwipe(id, scrolled) {
+  const pages = $(".ex-pages"), dots = document.querySelectorAll(".dots button");
+  if (swipeId !== id) { swipeId = id; swipeAt = 0; scrolled = 0; }
+  const mark = () => dots.forEach((b, i) => i === swipeAt ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current"));
+  pages.scrollLeft = swipeAt * pages.clientWidth;
+  pages.children[swipeAt].scrollTop = scrolled;
+  mark();
+  pages.addEventListener("scroll", () => {
+    const at = Math.round(pages.scrollLeft / pages.clientWidth);
+    if (at !== swipeAt && pages.children[at]) { swipeAt = at; mark(); }
+  }, { passive: true });
 }
 function viewData() {
   return back("#/stats", "Statistik") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
@@ -541,10 +554,14 @@ const isPlanView = view => view === "plan" || view === "create";
 function render() {
   const { view, id } = route(), found = db.plans.find(p => p.id === id), plan = view === "plan" && found, created = view === "create" && found;
   const views = { training: viewTraining, plan: plan ? viewTraining : notFound, create: viewCreate, workout: viewWorkout, session: viewSession, stats: viewStats, exercises: viewExercises, category: viewCategory, exercise: viewExercise, data: viewData };
-  const scrolled = document.querySelectorAll(".plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active, session = view === "session" && db.sessions.find(s => s.id === id);
+  const scrolled = document.querySelectorAll(".plan-pages:not(.ex-pages) .plan-page")[planAt]?.scrollTop || 0, live = view === "workout" && db.active, session = view === "session" && db.sessions.find(s => s.id === id);
+  const read = document.querySelector(".ex-pages")?.children[swipeAt]?.scrollTop || 0;
   main.classList.toggle("live-page", !!(live || created || session));
   main.innerHTML = (Object.hasOwn(views, view) ? views[view] : viewTraining)(id);
   tip.hidden = true;
+  const swipe = !!$(".ex-pages");
+  main.classList.toggle("swipe-page", swipe);
+  if (swipe) startSwipe(id, read); else if (view !== "session") swipeId = "";
   if (plan) showPlan(plan);
   else { if (planDialog.open) planDialog.close(); $("#plan-body").innerHTML = ""; }
   if (plan || created) startCarousel(found.id, found.items, 0, scrolled);
@@ -646,6 +663,7 @@ const actions = {
     db.plans = db.plans.filter(p => p !== plan); save(); go("#/training");
   },
   "close-plan"() { planDialog.close(); },
+  "show-page"(b) { const pages = $(".ex-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
   "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
   "plan-add-set"(b) { const p = target(), { sets } = p.items[+b.dataset.i]; sets.push({ ...sets.at(-1) }); changed(p); },
   async "plan-del-set"(b) {
@@ -899,7 +917,7 @@ function showTip(e) {
 }
 document.addEventListener("pointermove", showTip);
 document.addEventListener("pointerdown", showTip);
-addEventListener("scroll", () => { tip.hidden = true; }, { passive: true });
+addEventListener("scroll", () => { tip.hidden = true; }, { passive: true, capture: true });
 addEventListener("hashchange", e => {
   const old = new URL(e.oldURL).hash || "#/training";
   if (route().view === "exercise" && !old.startsWith("#/exercise/")) cameFrom = /^#\/(exercises|category)/.test(old) ? "" : old;
