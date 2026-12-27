@@ -1,38 +1,71 @@
-Exercise data by [RepDB](https://repdb.co). Diese Bilder gehören zur App Fitnez und dürfen nur nach den folgenden Bedingungen verwendet werden.
+# Übungszeichnungen
 
----
+Zeichnungen aus [Workout Guide](https://github.com/bryllim/workout-guide), erstellt von [Bryl Lim](https://bryllim.com), Lizenz [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
-# RepDB — Free Tier License (v1.0)
+Änderungen für diese App: Größe, Ausschnitt, Position und Helligkeit angepasst, in WebP umgewandelt, in drei Bildern lose Striche entfernt. Die geänderten Zeichnungen stehen ebenfalls unter CC BY-SA 4.0.
 
-**This license covers the RepDB free-tier exercise dataset (JSON) and associated WebP image assets distributed in this free archive.**
+Die folgenden Zeichnungen sind Bearbeitungen von Vorlagen aus [Everkinetic](https://github.com/everkinetic/data), ebenfalls CC BY-SA 4.0:
 
-## Tier scope
-
-**Free** — every fully illustrated exercise in the RepDB catalog, with flat-style images, for personal or commercial use inside applications, with attribution.
-
-For 1024px images, the classic image style, transparent backgrounds, animated exercises, or commercial use without attribution, upgrade at https://repdb.co/pricing.
-
-## Terms
-
-1. **Free for personal and commercial use inside applications.** You may use the dataset and images inside applications — apps, websites, research projects — for personal and commercial purposes, at no cost.
-
-2. **Attribution required.** Place a visible link — "Exercise data by RepDB (repdb.co)" — in your app's about/credits screen, your project's README, or your website footer. The link may carry `rel="nofollow"` or any other `rel` value you choose.
-
-3. **No redistribution as a dataset.** You may not republish, resell, or repackage the dataset — or a modified or derived dataset — as a dataset, dataset repository, or API. In-app use only.
-
-4. **Image modifications.** Images may be resized, cropped, or recolored for in-app use. Upscaled or background-removed derivatives fall under the same no-redistribution rule (term 3).
-
-5. **No generative-AI derivation.** The images may not be used as input, reference, or conditioning material for generative models — image-to-image restyling, style transfer, model fine-tuning, or similar — whether to recreate the artwork in another style or to train models on it. Outputs of such processes count as derived datasets under term 3 and may not be used in applications or redistributed.
-
-6. **No warranty; not medical advice.** The dataset is provided "as is" without warranty of any kind, to the extent permitted by law. To the extent permitted by applicable law, RepDB's liability for damages arising from use of the data is excluded. This exclusion does not apply to liability for injury to life, body or health, to intent or gross negligence, to claims under the German Product Liability Act (Produkthaftungsgesetz), or to any other liability that cannot legally be excluded. Exercise content is informational and not medical advice; consult a physician before starting any exercise program. Users perform exercises at their own risk.
-
-## Origin of the data
-
-The dataset was compiled independently by RepDB. All images are original works generated with AI tooling commissioned by RepDB — not copied or derived from any third-party exercise dataset or image library. The dataset's structure and selection are protected as a database (sui generis database right, §§ 87a ff. UrhG) independently of the copyright status of individual images.
-
-## Licensor & contact
-
-RepDB is operated by Sergei Argutin, Regener Str. 51, 10318 Berlin, Germany.
-License questions: support@repdb.co
-
-© 2026 Sergei Argutin (RepDB). All rights reserved.
+- `assisted-dip-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0171-tension.svg
+- `back-extension-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0103-tension.svg
+- `barbell-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0026-tension.svg
+- `bench-dip-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0162-tension.svg
+- `bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0042-tension.svg
+- `bicep-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0224-tension.svg
+- `cable-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0212-tension.svg
+- `cable-fly-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0048-tension.svg
+- `cable-front-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0008-tension.svg
+- `chest-dip-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0054-tension.svg
+- `chin-up-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0090-tension.svg
+- `close-grip-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0049-tension.svg
+- `close-grip-lat-pulldown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0096-tension.svg
+- `concentration-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0220-tension.svg
+- `crunch-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0291-tension.svg
+- `deadlift-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0099-tension.svg
+- `decline-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0051-tension.svg
+- `dip-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0172-tension.svg
+- `dumbbell-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0055-tension.svg
+- `dumbbell-fly-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0056-tension.svg
+- `dumbbell-overhead-tricep-extension-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0194-tension.svg
+- `dumbbell-shrug-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0005-tension.svg
+- `ez-bar-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0226-tension.svg
+- `front-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0033-tension.svg
+- `front-squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0138-tension.svg
+- `glute-bridge-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0109-tension.svg
+- `good-morning-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0101-tension.svg
+- `hack-squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0123-tension.svg
+- `hammer-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0227-tension.svg
+- `incline-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0043-tension.svg
+- `incline-dumbbell-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0214-tension.svg
+- `incline-dumbbell-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0061-tension.svg
+- `inverted-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0086-tension.svg
+- `lateral-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0018-tension.svg
+- `leg-extension-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0142-tension.svg
+- `leg-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0127-tension.svg
+- `leg-press-calf-raise-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0273-tension.svg
+- `lying-leg-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0117-tension.svg
+- `machine-chest-press-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0066-tension.svg
+- `preacher-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0236-tension.svg
+- `pull-up-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0087-tension.svg
+- `push-up-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0077-tension.svg
+- `reverse-crunch-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0287-tension.svg
+- `reverse-lunge-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0129-tension.svg
+- `romanian-deadlift-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0118-tension.svg
+- `rope-hammer-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0216-tension.svg
+- `rope-tricep-pushdown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0206-tension.svg
+- `seated-calf-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0279-tension.svg
+- `seated-leg-curl-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0119-tension.svg
+- `seated-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0025-tension.svg
+- `side-plank-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0113-tension.svg
+- `skull-crusher-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0183-tension.svg
+- `smith-machine-bench-press-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0078-tension.svg
+- `smith-machine-squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0124-tension.svg
+- `squat-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0122-tension.svg
+- `standing-calf-raise-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0282-tension.svg
+- `step-up-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0137-tension.svg
+- `straight-arm-pulldown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0092-tension.svg
+- `t-bar-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0029-tension.svg
+- `tricep-kickback-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0204-tension.svg
+- `tricep-pushdown-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0205-tension.svg
+- `upright-row-2.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0014-tension.svg
+- `walking-lunge-1.webp`: https://github.com/everkinetic/data/blob/main/dist/svg/0121-tension.svg

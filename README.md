@@ -28,4 +28,8 @@ Alle Einträge liegen nur auf dem jeweiligen Gerät, nicht auf GitHub. Es gibt k
 
 ## Bilder und Übungstexte
 
-Exercise data by [RepDB](https://repdb.co). Die Bilder und Muskelangaben stammen aus der kostenlosen Fassung von RepDB, die Anleitungen wurden auf dieser Grundlage neu geschrieben. Bedingungen: [images/LICENSE.md](images/LICENSE.md). Der Quellenhinweis muss in der App (Seite „Daten“) stehen bleiben.
+Die Zeichnungen stammen aus [Workout Guide](https://github.com/bryllim/workout-guide) von Bryl Lim, teilweise nach [Everkinetic](https://github.com/everkinetic/data), und stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Details: [images/LICENSE.md](images/LICENSE.md).
+
+Exercise data by [RepDB](https://repdb.co). Die Muskelangaben stammen aus der kostenlosen Fassung von RepDB, die Anleitungen wurden auf dieser Grundlage neu geschrieben. Bedingungen: [LICENSE-RepDB.md](LICENSE-RepDB.md).
+
+Beide Quellenhinweise müssen in der App (Seite „Daten“) stehen bleiben.

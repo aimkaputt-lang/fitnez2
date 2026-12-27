@@ -529,7 +529,7 @@ function viewExercise(id) {
 function viewData() {
   return back("#/stats", "Statistik") + head("Daten") + `<div class="grid"><section class="card"><h3>Sicherung erstellen</h3><p class="muted">Deine Daten liegen nur auf diesem Gerät.</p><p class="muted">Letzte Sicherung: ${db.backup ? day(db.backup) : "noch keine"}</p><button class="btn main full actions" data-act="export">Sicherung speichern</button></section>
     <section class="card"><h3>Sicherung einlesen</h3><p class="muted">Vorhandene Einträge bleiben erhalten. Gibt es einen Eintrag doppelt, gilt die neuere Fassung.</p><label class="btn full actions">Datei auswählen<input type="file" accept=".json,application/json" data-import hidden></label></section></div>
-    <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Bilder, Muskelangaben und Grundlage der Anleitungen: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
+    <p class="muted">${db.sessions.length} Workouts eingetragen, ${db.plans.length} Vorlagen, ${db.custom.length} eigene Übungen.</p><p class="muted">Zeichnungen: <a href="https://github.com/bryllim/workout-guide" target="_blank" rel="noopener">Workout Guide von Bryl Lim</a>, teilweise nach <a href="https://github.com/everkinetic/data" target="_blank" rel="noopener">Everkinetic</a>, Lizenz <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Größe, Ausschnitt und Helligkeit wurden angepasst.</p><p class="muted">Muskelangaben und Grundlage der Anleitungen: <a href="https://repdb.co" target="_blank" rel="noopener">Exercise data by RepDB (repdb.co)</a></p>`;
 }
 const notFound = () => back("#/training", "Workouts") + `<p>Dieser Eintrag existiert nicht mehr.</p>`;
 
@@ -937,7 +937,7 @@ function updateApp() {
 }
 // Lädt alle Übungsbilder nach und nach, damit sie auch ohne Internet da sind.
 async function saveImages() {
-  const cache = await caches.open("fitnez2-images");
+  const cache = await caches.open("fitnez2-drawings");
   const saved = new Set((await cache.keys()).map(q => q.url));
   const missing = [...new Set(Object.values(GUIDE).flatMap(g => g.img))].map(n => new URL(imageUrl(n), location.href).href).filter(u => !saved.has(u));
   const worker = async () => { while (missing.length) await cache.add(missing.pop()); };
