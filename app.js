@@ -533,7 +533,7 @@ function viewExercise(id) {
   const tabs = [["Übersicht", `<div class="split"><div>${demo(ex)}${top}</div>${instructions(ex)}</div>${ex.custom ? `<button class="btn danger full actions" data-act="delete-ex">Eigene Übung löschen</button>` : ""}`],
     ["Statistik", top + (best ? `<section class="card tile"><span class="muted">Bestwert</span><strong>${setText(best, ex.type)}</strong></section><section class="card actions">${progressChart(id)}</section>` : `<p class="muted">Noch keine Einträge.</p>`)],
     ["Verlauf", top + (hist.length ? `<ul class="list">${hist.slice(0, 50).map(h => `<li><a class="item" href="${link("session", h.session.id)}"><span class="grow"><b>${day(h.session.start)}</b><span class="muted">${h.sets.map(s => setText(s, ex.type)).join(", ")}</span></span><span class="muted">›</span></a></li>`).join("")}</ul>` : `<p class="muted">Noch keine Einträge.</p>`)]];
-  return (cameFrom ? back(cameFrom, "Zurück") : back(listHash, listCat || (listHash === "#/exercises" ? "Übungen" : "Alle Übungen")))
+  return `<a class="icon back-arrow" href="${cameFrom || listHash}" aria-label="Zurück">‹</a>`
     + `<div class="tabs">${tabs.map(([n], i) => `<button data-act="ex-tab" data-i="${i}" aria-pressed="${i === tabAt}">${n}</button>`).join("")}</div>${tabs[tabAt][1]}`;
 }
 function viewData() {

@@ -107,7 +107,7 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .ex-list b { font-size: 18px; line-height: 1.25; }
 .bar { display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; margin-bottom: 14px; text-align: center; }
 .bar h1 { font-size: 24px; }
-.bar .icon { font-size: 30px; color: var(--accent); }
+.bar .icon, .back-arrow { font-size: 30px; color: var(--accent); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
 .center { text-align: center; }
 .demo { position: relative; display: flex; align-items: center; justify-content: center; width: 100%; max-width: 440px; margin: 0 auto; padding: 0; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 28px; overflow: hidden; background: var(--photo); }
@@ -188,7 +188,7 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 14px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 20px 0 14px; }
 .tabs button { min-height: 42px; padding: 0 4px; border: 0; border-radius: 15px; background: none; color: var(--muted); font-weight: 600; }
 .tabs [aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 .ex-name { margin: 14px 0 0; }
