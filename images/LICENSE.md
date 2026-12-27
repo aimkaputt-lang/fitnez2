@@ -142,3 +142,15 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `hammercurls-am-seil`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0216-relaxation`, `0216-tension`), Füße aus `0033-S`
 - `bizepsmaschine`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0236-relaxation`, `0236-tension`)
 - `reverse-curls`: Workout Guide, `reverse-curl`
+- `trizepsdruecken-am-kabel`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0205-relaxation`, `0205-tension`), Füße aus `0033-S`
+- `trizepsdruecken-am-seil`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0206-relaxation`, `0206-tension`), Füße aus `0033-S`
+- `ueberkopf-trizepsstrecken-am-kabel`: Workout Guide, `overhead-tricep-extension`
+- `ueberkopf-trizepsstrecken-kurzhantel`: Workout Guide, `dumbbell-overhead-tricep-extension`
+- `stirndruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0183-relaxation`, `0183-tension`)
+- `enges-bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0049-F`, `0049-S`)
+- `trizeps-kickbacks`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0204-relaxation`, `0204-tension`)
+- `trizepsmaschine`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0210-relaxation`, `0210-tension`)
+- `dip-maschine`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0171-relaxation`, `0171-tension`)
+- `trizeps-dips`: Workout Guide, `dip`
+- `bank-dips`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0162-relaxation`, `0162-tension`)
+- `enge-liegestuetze`: Workout Guide, `diamond-push-up`

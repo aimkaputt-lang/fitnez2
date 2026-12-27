@@ -11,8 +11,9 @@ def suche(g,x,y,cuts=(),n=4,ziel=(5,5)):
         if d[k]<=F.ENG: break
         yy,xx=p[k]
         # naechste Linienpunkte beidseits
-        a=cv2.connectedComponents(h)[1] if False else None
-        ys,xs=np.nonzero(h[yy-25:yy+26,xx-25:xx+26]);ys=ys+yy-25;xs=xs+xx-25;v=np.stack([xs-xx,ys-yy],1).astype(float);dd=np.hypot(*v.T);j=dd.argmin();u=v[j]/max(dd[j],.1)
+        o,w=max(yy-40,0),max(xx-40,0);ys,xs=np.nonzero(h[o:yy+41,w:xx+41]);ys=ys+o;xs=xs+w
+        if not len(ys): print('Punkt liegt im Hintergrund',(x,y));break
+        v=np.stack([xs-xx,ys-yy],1).astype(float);dd=np.hypot(*v.T);j=dd.argmin();u=v[j]/max(dd[j],.1)
         gg=[m for m in range(len(dd)) if (v[m]@u)/max(dd[m],.1)<-.5]
         if not gg: print('offen bei',(xx,yy),d[k]);break
         m=min(gg,key=lambda m:dd[m]);s=[(int(xs[j]),int(ys[j])),(int(xs[m]),int(ys[m]))]

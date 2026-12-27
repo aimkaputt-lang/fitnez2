@@ -16,7 +16,7 @@ def render(g,sp,gr=None):
         import leck
         zu=list(sp.get('zu',()))
         for (x,y),c in sp['auto']:
-            s=leck.suche(gr,x,y,[z[0] for z in zu]);print('  ',(x,y),'Lücken',s);zu+=[(a,(x,y),c) for a in s] or [([(x,y),(x,y)],(x,y),c)]
+            s=leck.suche(gr,x,y,[z[0] for z in zu]);print('  ',(x,y),'Lücken',s);zu+=[(a,(x,y),c) for a in s] or [([(-9,-9),(-9,-9)],(x,y),c)]
         sp=dict(sp,zu=zu)
     if sp.get('zu'):
         T2,D2,_=F.teile(gr,[z[0] for z in sp['zu']])
@@ -27,6 +27,10 @@ def render(g,sp,gr=None):
         D=np.minimum(D,D2)
     for c,p,b in sp.get('pkt',()): cv2.polylines(mk,[np.array(p,np.int32)],False,NAMEN.index(c)+1,b)
     lab=watershed(-D,mk)-1
+    nb,lb,sb,_=cv2.connectedComponentsWithStats((lab==0).astype('uint8'))
+    for i in range(1,nb):
+        if sb[i][4]<250:
+            w=lb==i;rand=cv2.dilate(w.astype('uint8'),np.ones((5,5)))>0;v=lab[rand&~w];lab[w]=np.bincount(v[v>0]).argmax() if (v>0).any() else 0
     lab=np.argmax([cv2.GaussianBlur((lab==i).astype(np.float32),(0,0),2.2) for i in range(len(NAMEN))],0)
     ln=np.clip((255-g.astype(np.float32))/255,0,1)
     Dg=cv2.distanceTransform((ln<=.45).astype('uint8'),cv2.DIST_L2,5)
