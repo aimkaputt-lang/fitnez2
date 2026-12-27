@@ -1,47 +1,48 @@
 "use strict";
-// Format: Name | Gerät | Typ | Suchbegriffe
+// Format: Name | Gerät | Typ | Suchbegriffe | ID
 // Typ: kg (Gewicht), bw (Körpergewicht), time (Sekunden), cardio (km und Minuten)
-// Namen nicht umbenennen: Aus ihnen entstehen die IDs der gespeicherten Einträge.
+// Ohne ID entsteht sie aus dem Namen. Beim Umbenennen die alte ID hinten eintragen, sonst gehen gespeicherte Einträge verloren.
 const EXERCISE_SOURCE = {
   "Brust": `
 Bankdrücken|Langhantel|kg|bench press flachbank
 Schrägbankdrücken|Langhantel|kg|incline bench press
 Negativ-Bankdrücken|Langhantel|kg|decline bench press
 Kurzhantel-Bankdrücken|Kurzhantel|kg|dumbbell bench press
-Kurzhantel-Schrägbankdrücken|Kurzhantel|kg|incline dumbbell press
+Schrägbank Kurzhantel|Kurzhantel|kg|incline dumbbell press kurzhantel-schrägbankdrücken|kurzhantel-schraegbankdruecken
 Fliegende|Kurzhantel|kg|flys butterfly
 Schräge Fliegende|Kurzhantel|kg|incline flys
 Kurzhantel-Überzüge|Kurzhantel|kg|pullover
 Brustpresse|Maschine|kg|chest press
 Schräge Brustpresse|Maschine|kg|incline chest press
-Schrägbankdrücken Maschine mit Scheiben|Maschine|kg|plate loaded incline press hammer strength iso lateral schräge brustpresse hebelmaschine
+Schrägbank mit Scheiben|Maschine|kg|plate loaded incline press hammer strength iso lateral schräge brustpresse hebelmaschine schrägbankdrücken maschine mit scheiben|schraegbankdruecken-maschine-mit-scheiben
 Butterfly|Maschine|kg|pec deck fly
 Chest Crossover|Maschine|kg|crossover maschine brust cable crossover machine fly fliegende
 Bankdrücken Multipresse|Maschine|kg|smith machine bench press
 Cable Crossover|Kabelzug|kg|chest crossover cable fly kabelzug fliegende
-Fliegende am unteren Kabel|Kabelzug|kg|low cable fly chest crossover
+Fliegende Kabel unten|Kabelzug|kg|low cable fly chest crossover fliegende am unteren kabel|fliegende-am-unteren-kabel
 Liegestütze|Körpergewicht|bw|push up pushup
 Erhöhte Liegestütze|Körpergewicht|bw|incline push up
-Liegestütze mit erhöhten Füßen|Körpergewicht|bw|decline push up
+Liegestütze Füße erhöht|Körpergewicht|bw|decline push up liegestütze mit erhöhten füßen|liegestuetze-mit-erhoehten-fuessen
+Dip-Maschine (Brust)|Maschine|kg|dips seated chest dip machine dipmaschine untere brust
 Brust-Dips|Körpergewicht|bw|chest dips barrenstütz`,
   "Rücken": `
 Klimmzüge|Körpergewicht|bw|pull up pullup
-Klimmzüge im Untergriff|Körpergewicht|bw|chin up
-Klimmzüge im Neutralgriff|Körpergewicht|bw|neutral grip pull up
+Klimmzüge Untergriff|Körpergewicht|bw|chin up klimmzüge im untergriff|klimmzuege-im-untergriff
+Klimmzüge Neutralgriff|Körpergewicht|bw|neutral grip pull up klimmzüge im neutralgriff|klimmzuege-im-neutralgriff
 Unterstützte Klimmzüge|Maschine|kg|assisted pull up
 Umgekehrtes Rudern|Körpergewicht|bw|inverted row australian pull up
 Latzug zur Brust|Kabelzug|kg|lat pulldown latziehen
 Latzug enger Griff|Kabelzug|kg|close grip lat pulldown
-Latzug im Untergriff|Kabelzug|kg|reverse grip pulldown
+Latzug Untergriff|Kabelzug|kg|reverse grip pulldown latzug im untergriff|latzug-im-untergriff
 Überzüge am Kabel|Kabelzug|kg|straight arm pulldown pullover
 Rudern am Kabelzug|Kabelzug|kg|seated cable row sitzend
-Einarmiges Rudern am Kabel|Kabelzug|kg|single arm cable row
-Langhantelrudern|Langhantel|kg|barbell row vorgebeugt
+Einarmiges Kabelrudern|Kabelzug|kg|single arm cable row einarmiges rudern am kabel|einarmiges-rudern-am-kabel
+Langhantel-Rudern|Langhantel|kg|barbell row vorgebeugt langhantelrudern|langhantelrudern
 Pendlay Row|Langhantel|kg|rudern
 T-Bar-Rudern|Langhantel|kg|t-bar row
-Kurzhantelrudern|Kurzhantel|kg|dumbbell row einarmig
+Kurzhantel-Rudern|Kurzhantel|kg|dumbbell row einarmig kurzhantelrudern|kurzhantelrudern
 Rudern mit Brustauflage|Kurzhantel|kg|chest supported row
-Rudermaschine (Kraftgerät)|Maschine|kg|machine row
+Rudermaschine Kraft|Maschine|kg|machine row rudermaschine (kraftgerät)|rudermaschine-kraftgeraet
 Kreuzheben|Langhantel|kg|deadlift
 Rack Pulls|Langhantel|kg|teilkreuzheben
 Good Mornings|Langhantel|kg|rückenstrecker
@@ -74,7 +75,7 @@ Innenrotation am Kabel|Kabelzug|kg|internal rotation rotatorenmanschette
 Band Pull-Aparts|Widerstandsband|bw|hintere schulter
 Pike Push-ups|Körpergewicht|bw|liegestütze schulter
 Handstand-Liegestütze|Körpergewicht|bw|handstand push up
-Kettlebell Clean and Press|Kettlebell|kg|umsetzen ganzkörper
+Kettlebell Clean & Press|Kettlebell|kg|umsetzen ganzkörper kettlebell clean and press|kettlebell-clean-and-press
 Kettlebell Snatch|Kettlebell|kg|reißen ganzkörper
 Turkish Get-up|Kettlebell|kg|türkisches aufstehen ganzkörper
 Umsetzen und Stoßen|Langhantel|kg|clean and jerk ganzkörper
@@ -85,7 +86,7 @@ SZ-Curls|SZ-Stange|kg|ez bar curl
 Kurzhantel-Curls|Kurzhantel|kg|dumbbell curl
 Hammercurls|Kurzhantel|kg|hammer curl
 Schrägbank-Curls|Kurzhantel|kg|incline curl
-Konzentrationscurls|Kurzhantel|kg|concentration curl
+Konzentrations-Curls|Kurzhantel|kg|concentration curl konzentrationscurls|konzentrationscurls
 Scottcurls|SZ-Stange|kg|preacher curl larry scott
 Spider Curls|Kurzhantel|kg|bizeps
 Curls am Kabel|Kabelzug|kg|cable curl
@@ -99,13 +100,13 @@ Plate Pinch|Hantelscheibe|time|griffkraft unterarme`,
   "Trizeps": `
 Trizepsdrücken am Kabel|Kabelzug|kg|triceps pushdown
 Trizepsdrücken am Seil|Kabelzug|kg|rope pushdown
-Überkopf-Trizepsstrecken am Kabel|Kabelzug|kg|overhead triceps extension
-Überkopf-Trizepsstrecken Kurzhantel|Kurzhantel|kg|overhead triceps extension
+Überkopf-Trizeps am Kabel|Kabelzug|kg|overhead triceps extension überkopf-trizepsstrecken am kabel|ueberkopf-trizepsstrecken-am-kabel
+Überkopf-Trizeps Kurzhantel|Kurzhantel|kg|overhead triceps extension überkopf-trizepsstrecken kurzhantel|ueberkopf-trizepsstrecken-kurzhantel
 Stirndrücken|SZ-Stange|kg|skull crusher french press
 Enges Bankdrücken|Langhantel|kg|close grip bench press
 Trizeps-Kickbacks|Kurzhantel|kg|kickback
-Trizepsmaschine|Maschine|kg|triceps extension machine
-Dip-Maschine|Maschine|kg|dips
+Trizeps-Maschine|Maschine|kg|triceps extension machine trizepsmaschine|trizepsmaschine
+Dip-Maschine (Trizeps)|Maschine|kg|dips seated triceps dip machine dipmaschine dip-maschine|dip-maschine
 Trizeps-Dips|Körpergewicht|bw|barrenstütz
 Bank-Dips|Körpergewicht|bw|bench dips
 Enge Liegestütze|Körpergewicht|bw|diamond push up`,
@@ -120,14 +121,14 @@ Beinstrecker|Maschine|kg|leg extension quadrizeps
 Beinbeuger liegend|Maschine|kg|lying leg curl
 Beinbeuger sitzend|Maschine|kg|seated leg curl
 Rumänisches Kreuzheben|Langhantel|kg|romanian deadlift rdl beinbeuger
-Rumänisches Kreuzheben Kurzhantel|Kurzhantel|kg|romanian deadlift rdl
+Rumän. Kreuzheben Kurzhantel|Kurzhantel|kg|romanian deadlift rdl rumänisches kreuzheben kurzhantel|rumaenisches-kreuzheben-kurzhantel
 Gestrecktes Kreuzheben|Langhantel|kg|stiff leg deadlift
 Ausfallschritte|Kurzhantel|kg|lunges
 Gehende Ausfallschritte|Kurzhantel|kg|walking lunges
 Ausfallschritte rückwärts|Kurzhantel|kg|reverse lunges
 Bulgarische Split Squats|Kurzhantel|kg|bulgarian split squat kniebeugen
 Step-ups|Kurzhantel|kg|aufsteiger box
-Adduktorenmaschine|Maschine|kg|adductor innenschenkel
+Adduktoren-Maschine|Maschine|kg|adductor innenschenkel adduktorenmaschine|adduktorenmaschine
 Kniebeugen ohne Gewicht|Körpergewicht|bw|air squat bodyweight
 Pistol Squats|Körpergewicht|bw|einbeinige kniebeuge
 Sissy Squats|Körpergewicht|bw|quadrizeps
@@ -135,7 +136,7 @@ Nordic Curls|Körpergewicht|bw|beinbeuger hamstring
 Wandsitzen|Körpergewicht|time|wall sit
 Wadenheben stehend|Maschine|kg|standing calf raise waden
 Wadenheben sitzend|Maschine|kg|seated calf raise waden
-Wadenheben an der Beinpresse|Maschine|kg|calf press waden
+Wadenheben Beinpresse|Maschine|kg|calf press waden wadenheben an der beinpresse|wadenheben-an-der-beinpresse
 Wadenheben ohne Gewicht|Körpergewicht|bw|calf raise waden
 Hip Thrust|Langhantel|kg|glute gesäß hüftheben po gesäß
 Hip Thrust Maschine|Maschine|kg|glute gesäß po gesäß
@@ -144,7 +145,7 @@ Einbeinige Glute Bridge|Körpergewicht|bw|brücke gesäß po gesäß
 Sumo-Kreuzheben|Langhantel|kg|sumo deadlift po gesäß
 Kabel-Kickbacks|Kabelzug|kg|glute kickback gesäß po gesäß
 Glute-Kickback-Maschine|Maschine|kg|gesäß po gesäß
-Abduktorenmaschine|Maschine|kg|abductor außenschenkel po gesäß
+Abduktoren-Maschine|Maschine|kg|abductor außenschenkel po gesäß abduktorenmaschine|abduktorenmaschine
 Hüftabduktion am Kabel|Kabelzug|kg|hip abduction po gesäß
 Cable Pull-Through|Kabelzug|kg|gesäß po gesäß
 Donkey Kicks|Körpergewicht|bw|vierfüßler gesäß po gesäß
@@ -201,7 +202,7 @@ Schlitten schieben|Schlitten|time|sled push ganzkörper`,
   "Dehnen": `
 Hüftbeuger-Dehnung|Körpergewicht|time|stretching hip flexor
 Beinrückseite dehnen|Körpergewicht|time|stretching hamstring
-Oberschenkelvorderseite dehnen|Körpergewicht|time|stretching quadrizeps
+Oberschenkel vorne dehnen|Körpergewicht|time|stretching quadrizeps oberschenkelvorderseite dehnen|oberschenkelvorderseite-dehnen
 Wadendehnung|Körpergewicht|time|stretching calf
 Brustdehnung|Körpergewicht|time|stretching chest
 Schulterdehnung|Körpergewicht|time|stretching shoulder
@@ -214,6 +215,6 @@ Tiefe Hocke halten|Körpergewicht|time|deep squat mobilität`
 const normalize = s => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
 const CATEGORIES = Object.keys(EXERCISE_SOURCE);
 const BUILTIN_EXERCISES = CATEGORIES.flatMap(cat => EXERCISE_SOURCE[cat].trim().split("\n").map(line => {
-  const [name, gear, type, tags] = line.split("|");
-  return { id: normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name, cat, gear, type, tags };
+  const [name, gear, type, tags, id] = line.split("|");
+  return { id: id || normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name, cat, gear, type, tags };
 }));
