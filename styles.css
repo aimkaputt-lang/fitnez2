@@ -4,7 +4,7 @@
   --nav-gap: max(12px, calc(env(safe-area-inset-bottom) - 6px));
   --bg: #151418; --card: #212025; --soft: #2d2b32; --line: #3c3a43;
   --ink: #e4e4e8; --muted: #a6a3ad;
-  --accent: #369fd3; --on-accent: #0b0a0d; --tint: #122a38; --danger: #ed6a7a; --photo: #2d2b32; --rest: #4da25c; --green-ink: #86dc98; --red-ink: #f59aa5; --body: #4b4951; --muscle: #5e5b65;
+  --accent: #369fd3; --on-accent: #0b0a0d; --tint: #122a38; --danger: #ed6a7a; --photo: #2d2b32; --rest: #4da25c; --rest-tint: #16281b; --danger-tint: #46202a; --green-ink: #86dc98; --red-ink: #f59aa5; --body: #4b4951; --muscle: #5e5b65;
 }
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
@@ -74,6 +74,7 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .sign { width: .7em; height: .7em; vertical-align: middle; overflow: visible; fill: none; stroke: currentColor; stroke-width: 4; }
 .btn .sign { margin-right: 6px; }
 .strip-add .sign, .set-plus .sign, .check .sign, .set-del .sign, .clear .sign { display: block; margin: auto; }
+.set-check .trash { width: 22px; height: 22px; stroke-width: 2.2; }
 .mark { color: var(--accent); font-weight: 700; font-size: 20px; }
 .cat { margin: 20px 0 8px; }
 
@@ -177,10 +178,14 @@ dialog[open] { display: flex; flex-direction: column; }
 .set-row input { width: 100%; height: 44px; padding: 0; border: 0; border-radius: 13px; background: none; text-align: center; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .set-row input::placeholder { color: var(--muted); }
 .set-del { width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--well-card); color: var(--danger); font-size: 22px; }
-.set-check { width: 48px; height: 48px; border-radius: 50%; }
-.set-row.done { background: var(--tint); border-color: var(--accent); }
+.set-check { position: relative; z-index: 1; width: 48px; height: 48px; border-radius: 50%; touch-action: pan-y; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.set-row.done { background: var(--rest-tint); border-color: var(--rest); }
 .done .set-no { background: #0000003d; }
-.done .set-check { width: 52px; height: 52px; margin: -2px; background: var(--accent); }
+.done .set-check { width: 52px; height: 52px; margin: -2px; background: var(--rest); }
+.swiping .set-check { box-shadow: none; }
+.settling .set-check { transition: transform .18s ease-out; }
+.set-row.deleting { background: var(--danger-tint); border-color: var(--danger); }
+.deleting .set-check, .done.deleting .set-check { background: var(--danger); color: var(--on-accent); }
 .strip button.all-done { position: relative; opacity: 1; }
 .strip button.all-done:not([aria-current]) .thumb { opacity: .35; }
 .badge { display: none; }

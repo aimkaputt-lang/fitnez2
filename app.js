@@ -9,7 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), menu = $("#menu"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
+const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6"), trash = sign("M4 6.5h16M9 6.5V4h6v2.5M6 6.5l1 14h10l1-14M10 11v5.5M14 11v5.5", "trash");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -358,7 +358,7 @@ function livePage(it, i, start) {
       + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` }, name) + restCell(x, i, k, true)).join("")
     + addRow(it.sets, name, "add-set", i, nextSet(it, start))
     + (last ? `<p class="muted center">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : "")
-    + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
+    + `<div class="row live-tools"><button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
 const itemDone = it => it.sets.length > 0 && it.sets.every(x => x.done);
 const carousel = (items, page, edit = true) => `<div class="plan-top"><div class="strip-frame"><div class="strip">${items.map((it, i) => { const ex = exercise(it.ex, it.name); return `<button class="${edit && itemDone(it) ? "all-done" : ""}" data-act="show-item" data-i="${i}" aria-label="${esc(ex.name)}">${thumb(ex)}<span class="badge">${tick}</span></button>`; }).join("")}</div>${edit ? `<button class="strip-add" data-act="pick" aria-label="Übungen hinzufügen">${plus}</button>` : ""}</div></div>
@@ -675,6 +675,14 @@ function target() {
   return isPlanView(view) ? db.plans.find(x => x.id === id) : undefined;
 }
 function changed(obj, rerender = true) { if (obj) obj.updated = Date.now(); save(); if (rerender) render(); }
+async function removeSet(i, k) {
+  const t = target(), { sets } = t.items[i];
+  if (sets.length > 1) sets.splice(k, 1);
+  else if (await ask("Übung entfernen?", "Das ist der letzte Satz dieser Übung.", "Entfernen")) t.items.splice(i, 1);
+  else return false;
+  changed(t);
+  return true;
+}
 const newSets = n => Array.from({ length: n }, () => ({ w: null, r: null, done: false }));
 const newItem = (id, sets) => ({ ex: id, name: exercise(id).name, sets });
 
@@ -692,13 +700,7 @@ const actions = {
   "ex-tab"(b) { tabAt = +b.dataset.i; render(); scrollTo(0, 0); },
   "show-item"(b) { if (Date.now() - sortedAt < 300) return; const pages = $(".plan-pages"); pages.scrollTo({ left: +b.dataset.i * pages.clientWidth, behavior: "smooth" }); },
   "plan-add-set"(b) { const p = target(), { sets } = p.items[+b.dataset.i]; sets.push({ ...sets.at(-1) }); changed(p); },
-  async "plan-del-set"(b) {
-    const p = target(), i = +b.dataset.i, { sets } = p.items[i];
-    if (sets.length > 1) sets.splice(+b.dataset.k, 1);
-    else if (await ask("Übung entfernen?", "Das ist der letzte Satz dieser Übung.", "Entfernen")) p.items.splice(i, 1);
-    else return;
-    changed(p);
-  },
+  "plan-del-set"(b) { removeSet(+b.dataset.i, +b.dataset.k); },
   "plan-menu"(b) {
     const id = esc(b.dataset.id);
     openMenu(b, `<button data-act="edit-plan" data-id="${id}">${pen}Bearbeiten</button><button class="no" data-act="delete-plan" data-id="${id}">${cross}Löschen</button>`);
@@ -768,12 +770,8 @@ const actions = {
     t.items.splice(+b.dataset.i, 1); changed(t);
   },
   "add-set"(b) { const t = target(), { sets } = t.items[+b.dataset.i], next = nextSet(t.items[+b.dataset.i], t.start); sets.push({ ...newSets(1)[0], tw: next.w, tr: next.r, ...(sets.length ? restOf(sets.at(-1)) : { rest: REST_NEW }) }); changed(t); },
-  async "del-set"(b) {
-    const t = target(), sets = t.items[+b.dataset.i].sets, last = sets.at(-1);
-    if ((last.w != null || last.r != null) && !await ask("Letzten Satz entfernen?", "Er enthält schon Werte.", "Entfernen")) return;
-    sets.pop(); changed(t);
-  },
   check(b) {
+    if (Date.now() - swipedAt < 300) return;
     const t = target(), i = +b.dataset.i, k = +b.dataset.k, item = t.items[i], s = item.sets[k], type = exercise(item.ex).type;
     if (!s.done) {
       const ph = placeholders(item, t.start)[k], w = s.w ?? ph.w, r = s.r ?? ph.r;
@@ -881,6 +879,46 @@ function flash(el) {
   const tile = el.matches(".plan-open") && el.closest(".plan-tile");
   for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
 }
+// Den Haken nach links wischen löscht den Satz.
+let swipe = null, swipedAt = 0;
+function swipeTo(d) {
+  const { knob, row, max } = swipe, del = d > max * .7;
+  knob.style.transform = `translateX(${-d}px)`;
+  if (del === swipe.del) return;
+  swipe.del = del;
+  row.classList.toggle("deleting", del);
+  knob.innerHTML = del ? trash : tick;
+}
+document.addEventListener("pointerdown", e => {
+  const knob = e.target.closest(".set-check");
+  if (!knob || !e.isPrimary || e.button || swipe) return;
+  const row = knob.closest(".set-row");
+  swipe = { knob, row, id: e.pointerId, x: e.clientX, max: knob.getBoundingClientRect().left - row.getBoundingClientRect().left, on: false, del: false };
+});
+document.addEventListener("pointermove", e => {
+  if (!swipe || swipe.closing || e.pointerId !== swipe.id) return;
+  const d = swipe.x - e.clientX;
+  if (!swipe.on) {
+    if (d < 8) return;
+    swipe.on = true;
+    swipe.knob.setPointerCapture(e.pointerId);
+    swipe.row.classList.add("swiping");
+  }
+  swipeTo(Math.max(0, Math.min(swipe.max, d)));
+});
+for (const type of ["pointerup", "pointercancel"]) document.addEventListener(type, async e => {
+  if (!swipe || swipe.closing || e.pointerId !== swipe.id) return;
+  if (!swipe.on) { swipe = null; return; }
+  const { knob, row, max } = swipe, del = swipe.del && type === "pointerup";
+  swipedAt = Date.now();
+  swipe.closing = true;
+  row.classList.replace("swiping", "settling");
+  swipeTo(del ? max : 0);
+  await new Promise(ok => setTimeout(ok, 180));
+  if (!del || !row.isConnected || !await removeSet(+knob.dataset.i, +knob.dataset.k)) swipeTo(0);
+  swipe = null;
+  setTimeout(() => row.classList.remove("settling"), 180);
+});
 // Safari wendet :active nur an, wenn die Seite auf Berührungen hört.
 let touch = null;
 document.addEventListener("touchstart", e => { touch = e.touches[0]; }, { passive: true });
