@@ -9,7 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), menu = $("#menu"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
+const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -27,6 +27,9 @@ function planSets(i) {
   const sets = arr(i.sets).slice(0, 20).map(x => ({ w: num(x.w), r: num(x.r) }));
   return sets.length ? sets : Array.from({ length: count(i.sets, 3, 20) }, () => ({ w: null, r: num(i.reps) }));
 }
+// Pause nach jedem Satz einer Übung in Sekunden, in Schritten von 15.
+const REST_STEP = 15, REST_MAX = 600;
+const restOf = i => { const rest = Math.min(REST_MAX, Math.round((num(i.rest) || 0) / REST_STEP) * REST_STEP); return rest ? { rest } : {}; };
 function cleanSession(s) {
   const start = num(s.start) || Date.now();
   return {
@@ -34,7 +37,7 @@ function cleanSession(s) {
     // free: ohne Vorlage trainiert und noch nicht als Workout übernommen. Ältere Einträge sind nur am Namen erkennbar.
     free: typeof s.free === "boolean" ? s.free : s.name === "Freies Workout",
     items: arr(s.items).map(i => ({
-      ex: str(i.ex), name: str(i.name),
+      ex: str(i.ex), name: str(i.name), ...restOf(i),
       // tw und tr sind die Werte aus der Vorlage. Früher gab es nur ein Ziel pro Übung (target).
       sets: arr(i.sets).map(x => {
         const tw = num(x.tw), tr = num(x.tr) ?? num(i.target);
@@ -48,14 +51,14 @@ function cleanData(d) {
   return {
     plans: arr(d.plans).map(p => ({
       id: str(p.id) || uid(), name: str(p.name), updated: num(p.updated) || 0,
-      items: arr(p.items).map(i => ({ ex: str(i.ex), sets: planSets(i) }))
+      items: arr(p.items).map(i => ({ ex: str(i.ex), sets: planSets(i), ...restOf(i) }))
     })),
     sessions: arr(d.sessions).map(cleanSession),
     custom: arr(d.custom).filter(c => str(c.id) && str(c.name)).map(c => ({
       id: str(c.id), name: str(c.name), cat: CATEGORIES.includes(c.cat) ? c.cat : c.cat === "Unterarme" ? "Bizeps" : "Beine",
       gear: str(c.gear) || "Eigene Übung", type: Object.hasOwn(TYPES, c.type) ? c.type : "kg", tags: "eigene", custom: true
     })),
-    active: d.active && typeof d.active === "object" ? cleanSession(d.active) : null,
+    active: d.active && typeof d.active === "object" ? { ...cleanSession(d.active), ...(num(d.active.pause?.end) && num(d.active.pause.total) && { pause: { end: d.active.pause.end, total: d.active.pause.total } }) } : null,
     backup: num(d.backup)
   };
 }
@@ -266,11 +269,31 @@ let planId = "", planAt = 0, sortedAt = 0;
 const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row ${cells.cls || ""}" ${attrs}><span class="set-no">${cells.no}</span>${cells.id ? `<a class="set-name" href="${link("exercise", cells.id)}"><span>${name}</span></a>` : `<span class="set-name"><span>${name}</span></span>`}${cells.rest}</${tag}>`;
 const setHead = (t, cls = "") => `<div class="set-row set-head ${cls}"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
 const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
+const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+function restRow(it, i) {
+  const now = it.rest || 0;
+  return `<div class="set-row rest-row"><button class="set-no" data-act="rest-step" data-i="${i}" data-by="-1" aria-label="Pause kürzer">${minus}</button><span class="set-name">Pause</span>
+    <select data-rest data-i="${i}" aria-label="Pause nach jedem Satz">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, k) => k * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select>
+    <button class="set-no" data-act="rest-step" data-i="${i}" data-by="1" aria-label="Pause länger">${plus}</button></div>`;
+}
+function setRest(item, sec) {
+  if (sec > 0) item.rest = Math.min(REST_MAX, sec); else delete item.rest;
+  changed(target(), false);
+}
+// Die laufende Pause ersetzt im Training die Fußzeile.
+function pauseTick() {
+  const p = db.active?.pause, bar = $("#pause");
+  const left = p ? Math.ceil((p.end - Date.now()) / 1000) : 0;
+  if (p && left <= 0) { delete db.active.pause; save(); toast("Pause vorbei"); }
+  if (!bar) return;
+  bar.hidden = left <= 0; $("#live-foot").hidden = left > 0;
+  if (left > 0) { bar.querySelector("b").textContent = clock(left); bar.style.setProperty("--left", `${Math.min(100, left / p.total * 100)}%`); }
+}
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
       + `<button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">${cross}</button>` }, name)).join("")
-    + addRow(it.sets, name, "plan-add-set", i, it.sets.at(-1))
+    + addRow(it.sets, name, "plan-add-set", i, it.sets.at(-1)) + restRow(it, i)
     + `<button class="btn danger full" data-act="remove-item" data-i="${i}">Übung entfernen</button>`;
 }
 // Werte, die ein weiterer Satz im laufenden Training vorschlägt.
@@ -282,7 +305,7 @@ function livePage(it, i, start) {
   const ex = exercise(it.ex, it.name), t = TYPES[ex.type], name = esc(ex.name), ph = placeholders(it, start), last = historyOf(it.ex, start)[0];
   return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, cls: x.done ? "done" : "", no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
       + `<button class="set-check check" data-act="check" data-i="${i}" data-k="${k}" aria-pressed="${x.done}" aria-label="Satz ${k + 1} fertig">${tick}</button>` }, name)).join("")
-    + addRow(it.sets, name, "add-set", i, nextSet(it, start))
+    + addRow(it.sets, name, "add-set", i, nextSet(it, start)) + restRow(it, i)
     + (last ? `<p class="muted center">Letztes Mal: ${last.sets.map(x => setText(x, ex.type)).join(", ")}</p>` : "")
     + `<div class="row live-tools">${it.sets.length > 1 ? `<button class="btn danger grow" data-act="del-set" data-i="${i}">Letzten Satz entfernen</button>` : ""}<button class="btn danger grow" data-act="remove-item" data-i="${i}">Übung entfernen</button></div>`;
 }
@@ -396,7 +419,8 @@ function viewWorkout() {
   if (!s) return back("#/training", "Workouts") + `<p>Gerade läuft kein Workout.</p>`;
   return `<header class="row live-head"><a class="icon" href="#/training" aria-label="Zurück zu Workouts">‹</a><div class="grow"><h1>${esc(s.name)}</h1><span class="muted" id="elapsed">${duration(s)}</span></div><button class="btn main" data-act="finish">Beenden</button></header>
     ${carousel(s.items, (it, i) => livePage(it, i, s.start))}
-    <div class="dlg-foot row"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
+    <div class="set-row rest-run" id="pause" hidden><button class="set-no" data-act="pause-end" aria-label="Pause beenden">${cross}</button><span class="set-name">Pause</span><b role="timer"></b><button class="set-no" data-act="pause-more" aria-label="15 Sekunden länger">+15</button></div>
+    <div class="dlg-foot row" id="live-foot"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
 }
 // Abgeschlossene Workouts sind nur zum Ansehen.
 const doneItems = s => s.items.map(it => ({ ...it, sets: validSets(it) })).filter(it => it.sets.length);
@@ -504,6 +528,7 @@ function render() {
   if (plan || created) startCarousel(found.id, found.items, 0, scrolled);
   if (live) startCarousel(live.id, live.items, live.items.findIndex(it => !itemDone(it)), scrolled);
   if (session) startCarousel(session.id, doneItems(session), 0, scrolled);
+  pauseTick();
   if (view === "training") planId = "";
   const tab = { stats: "stats", session: "stats", data: "stats", exercises: "exercises", category: "exercises", exercise: "exercises" }[view] || "training";
   document.querySelectorAll("nav a").forEach(a => a.getAttribute("href") === "#/" + tab ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
@@ -586,7 +611,7 @@ function target() {
 }
 function changed(obj, rerender = true) { if (obj) obj.updated = Date.now(); save(); if (rerender) render(); }
 const newSets = n => Array.from({ length: n }, () => ({ w: null, r: null, done: false }));
-const newItem = (id, sets) => ({ ex: id, name: exercise(id).name, sets });
+const newItem = (id, sets, plan = {}) => ({ ex: id, name: exercise(id).name, sets, ...restOf(plan) });
 
 const actions = {
   "new-plan"() {
@@ -636,7 +661,7 @@ const actions = {
   start(b) {
     if (db.active) { toast("Es läuft schon ein Workout. Beende es zuerst."); return go("#/workout"); }
     const p = db.plans.find(x => x.id === b.dataset.id), now = Date.now();
-    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, free: !p, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })))) : [] };
+    db.active = { id: uid(), name: p ? p.name || "Workout" : "Freies Workout", start: now, end: null, updated: now, free: !p, items: p ? p.items.map(i => newItem(i.ex, i.sets.map(x => ({ w: null, r: null, done: false, tw: x.w, tr: x.r })), i)) : [] };
     save(); go("#/workout");
   },
   async finish() {
@@ -649,7 +674,7 @@ const actions = {
     if (!await ask("Workout beenden?", open ? `${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "", "Beenden", false)) return;
     s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true })); });
     s.items = s.items.filter(i => i.sets.length);
-    s.end = s.updated = Date.now();
+    s.end = s.updated = Date.now(); delete s.pause;
     db.sessions.push(s); db.active = null;
     if (!save()) { db.sessions.pop(); db.active = s; return; }
     toast("Workout gespeichert"); go(link("session", s.id));
@@ -667,7 +692,7 @@ const actions = {
   "to-plan"(b) {
     const s = db.sessions.find(x => x.id === b.dataset.id);
     menu.close();
-    const p = { id: uid(), name: s.free ? "" : s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i) })) };
+    const p = { id: uid(), name: s.free ? "" : s.name, updated: Date.now(), items: s.items.map(i => ({ ex: i.ex, sets: planSets(i), ...restOf(i) })) };
     s.free = false; s.updated = Date.now();
     db.plans.push(p); save(); go(link("plan", p.id));
   },
@@ -696,8 +721,17 @@ const actions = {
     s.done = !s.done;
     const row = b.closest(".set-row");
     for (const f of ["w", "r"]) row.querySelector(`[data-f="${f}"]`).value = inputNum(s[f]);
-    changed(t, false); refreshRow(row, t, i, s);
+    if (s.done && item.rest && !t.items.every(itemDone)) t.pause = { end: Date.now() + item.rest * 1000, total: item.rest };
+    else delete t.pause;
+    changed(t, false); refreshRow(row, t, i, s); pauseTick();
   },
+  "rest-step"(b) {
+    const item = target().items[+b.dataset.i];
+    setRest(item, (item.rest || 0) + b.dataset.by * REST_STEP);
+    b.parentElement.querySelector("select").value = item.rest || 0;
+  },
+  "pause-end"() { delete db.active.pause; save(); pauseTick(); },
+  "pause-more"() { const p = db.active.pause; if (p) { p.end += 15000; p.total += 15; save(); } pauseTick(); },
   pause(b) { b.classList.toggle("paused"); },
   pick() { openPicker(); },
   toggle(b) {
@@ -821,6 +855,7 @@ document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
+  else if ("rest" in d) setRest(target().items[+d.i], +el.value);
   else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
@@ -863,6 +898,7 @@ addEventListener("hashchange", e => {
 addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.open) dialog.close(); menu.close(); closeAsk(false); render(); } });
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "create", "workout"].includes(route().view)) render(); } });
+setInterval(() => { if (db.active?.pause) pauseTick(); }, 250);
 setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);
 
 render();
