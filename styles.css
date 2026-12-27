@@ -206,6 +206,7 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .live-page .title-input { margin-left: -8px; }
 .live-head h1 { font-size: 24px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .live-head .grow { min-width: 0; }
+#elapsed { font-variant-numeric: tabular-nums; }
 .more.round svg { background: none; }
 .live-head a.icon { width: 32px; margin-left: -8px; font-size: 32px; color: var(--accent); }
 .live-tools .btn { padding: 8px 4px; font-size: 14px; }

@@ -280,6 +280,7 @@ const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row
 const setHead = (t, cls = "") => `<div class="set-row set-head ${cls}"><span>Satz</span><span>Name</span><span>${t.w}</span><span>${t.r}</span></div>`;
 const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
 const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+const elapsed = s => clock(Math.max(0, Math.floor((Date.now() - s.start) / 1000))).padStart(5, "0");
 function restCell(set, i, k, live) {
   const now = set.rest || 0, at = `data-i="${i}" data-k="${k}"`;
   return `<div class="set-rest${set.rested ? " rested" : ""}"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button>${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><button class="run" data-act="pause-more" aria-label="15 Sekunden länger">${plus}</button><span class="run fill" aria-hidden="true"><span><b></b></span></span><b class="over">${clock(set.rested || 0)}</b><span class="over" role="img" aria-label="Pause geschafft">${tick}</span>` : ""}</div>`;
@@ -455,7 +456,7 @@ function refreshRow(row, t, i, s) {
 function viewWorkout() {
   const s = db.active;
   if (!s) return back("#/training", "Workouts") + `<p>Gerade läuft kein Workout.</p>`;
-  return `<header class="row live-head"><a class="icon" href="#/training" aria-label="Zurück zu Workouts">‹</a><div class="grow"><h1>${esc(s.name)}</h1><span class="muted" id="elapsed">${duration(s)}</span></div><button class="btn main" data-act="finish">Beenden</button></header>
+  return `<header class="row live-head"><a class="icon" href="#/training" aria-label="Zurück zu Workouts">‹</a><div class="grow"><h1>${esc(s.name)}</h1><span class="muted" id="elapsed">${elapsed(s)}</span></div><button class="btn main" data-act="finish">Beenden</button></header>
     ${carousel(s.items, (it, i) => livePage(it, i, s.start))}
     <div class="dlg-foot row"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
 }
@@ -942,7 +943,7 @@ addEventListener("storage", e => { if (e.key === KEY) { db = load(); if (dialog.
 let lastWidth = innerWidth;
 addEventListener("resize", () => { if (innerWidth !== lastWidth) { lastWidth = innerWidth; if (["stats", "exercise", "plan", "create", "workout"].includes(route().view)) render(); } });
 setInterval(() => { if (runningPause()) pauseTick(); }, 250);
-setInterval(() => { const el = $("#elapsed"); if (el && db.active) el.textContent = duration(db.active); }, 15000);
+setInterval(() => { const el = $("#elapsed"), now = el && db.active && elapsed(db.active); if (now && el.textContent !== now) el.textContent = now; }, 100);
 
 render();
 navigator.storage?.persist?.().catch(() => {});
