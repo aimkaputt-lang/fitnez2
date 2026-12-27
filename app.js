@@ -314,14 +314,18 @@ function runFill(cell, { end, total }) {
   }
   if (Math.abs((cell.fill[0].currentTime ?? -1e9) - now) > 250) cell.fill.forEach(a => { a.currentTime = Math.max(0, now); });
 }
+function confirmPause(run) {
+  const { set } = run, cell = restCellOf(run);
+  set.rested = set.pause.total; delete set.pause;
+  if (cell) { cell.querySelector("b.over").textContent = clock(set.rested); cell.classList.add("rested"); }
+}
 function pauseTick() {
   const run = runningPause(), cell = run && restCellOf(run);
   let running = null;
   if (run) {
     const { pause } = run.set, left = (pause.end - Date.now()) / 1000;
     if (left <= 0) {
-      endPause(); run.set.rested = pause.total; save(); toast("Pause vorbei");
-      if (cell) { cell.querySelector("b.over").textContent = clock(pause.total); cell.classList.add("rested"); }
+      confirmPause(run); save(); toast("Pause vorbei");
     } else if (cell) {
       running = cell;
       cell.querySelectorAll("b:not(.over)").forEach(b => { b.textContent = clock(Math.ceil(left)); });
@@ -783,7 +787,8 @@ const actions = {
     s.done = !s.done;
     const row = b.closest(".set-row");
     for (const f of ["w", "r"]) row.querySelector(`[data-f="${f}"]`).value = inputNum(s[f]);
-    endPause();
+    const run = runningPause();
+    if (run?.set === s) endPause(); else if (run && s.done) confirmPause(run);
     delete s.rested; restCellOf({ i, k }).classList.remove("rested");
     if (s.done && s.rest && !t.items.every(itemDone)) s.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
     changed(t, false); refreshRow(row, t, i, s); pauseTick();
