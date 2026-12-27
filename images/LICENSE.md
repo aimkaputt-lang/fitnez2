@@ -227,3 +227,12 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `hampelmaenner`: Workout Guide, `jumping-jack`
 - `bear-crawl`: Workout Guide, `bear-crawl`
 - `battle-ropes`: Workout Guide, `battle-ropes`
+- `hueftbeuger-dehnung`: Workout Guide, `kneeling-hip-flexor-stretch`
+- `beinrueckseite-dehnen`: Workout Guide, `seated-forward-fold-stretch`
+- `oberschenkelvorderseite-dehnen`: Workout Guide, `standing-quad-stretch`
+- `wadendehnung`: Workout Guide, `wall-calf-stretch`
+- `brustdehnung`: Workout Guide, `doorway-chest-stretch`
+- `schulterdehnung`: Workout Guide, `cross-body-shoulder-stretch`
+- `kindhaltung`: Workout Guide, `childs-pose`
+- `katze-kuh`: Workout Guide, `cat-cow-stretch`
+- `herabschauender-hund`: Workout Guide, `pike-push-up`
