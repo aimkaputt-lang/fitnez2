@@ -225,7 +225,10 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .set-rest { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; height: 22px; margin-bottom: 3px; border-radius: 18px; transition: height .35s ease, margin .35s ease, background-color .35s; }
 .set-rest.running { height: 36px; margin: 7px 0 12px; overflow: hidden; background: var(--well); }
 .set-rest input { position: absolute; left: 50%; top: 50%; width: 140px; height: 32px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 16px; background: none; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
-.set-rest input:focus { z-index: 2; background: var(--soft); }
+.set-rest input:focus { z-index: 1; }
+.set-rest .fill { transition: opacity .2s; }
+.set-rest:has(input:focus) .fill { opacity: 0; }
+.set-rest:has(input:focus) [role=timer] { visibility: hidden; }
 .set-rest input::placeholder { color: var(--muted); }
 .set-rest.running input:not(:focus) { color: transparent; }
 .set-rest button { position: absolute; z-index: 1; left: calc(50% - 68px); width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: radial-gradient(circle, var(--soft) 13.5px, transparent 14px); color: var(--accent); font-size: 16px; }
