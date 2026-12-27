@@ -238,7 +238,7 @@ function instructions(ex) {
     <section class="card"><h3>Beschreibung</h3><p>${esc(g.text)}</p></section>
     <section class="card do"><h3>Ausführung</h3>${list("ol", g.steps)}</section>
     ${g.tips.length ? `<section class="card watch"><h3>Darauf achten</h3>${list("ul", g.tips)}</section>` : ""}
-    <section class="card"><h3>Trainierte Muskeln</h3><p><b>Hauptsächlich:</b> ${g.main.join(", ")}</p>${g.also.length ? `<p><b>Hilft mit:</b> ${g.also.join(", ")}</p>` : ""}</section></div>`;
+    <section class="card"><h3>Trainierte Muskeln</h3><p>${[...g.main, ...g.also].join(", ")}</p></section></div>`;
 }
 
 /* ---------- Ansichten ---------- */
