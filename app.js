@@ -275,7 +275,7 @@ const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "s
 const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 function restCell(set, i, k) {
   const now = set.rest || 0, at = `data-i="${i}" data-k="${k}"`;
-  return `<div class="set-rest"><span>Pause</span><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button></div>`;
+  return `<div class="set-rest"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button></div>`;
 }
 // Folgende Sätze mit derselben Pause ändern sich mit, so reicht eine Eingabe im ersten Satz.
 function setRest({ i, k }, change) {
