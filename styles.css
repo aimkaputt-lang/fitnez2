@@ -209,8 +209,9 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .set-row.timed { margin-bottom: 5px; }
 .set-rest { display: flex; align-items: center; height: 36px; margin-bottom: 12px; padding: 0 2px 0 50px; border-radius: 18px; background: var(--well); }
 .set-rest span { flex: 1; padding-left: 10px; color: var(--muted); font-size: 13px; font-weight: 600; }
-.set-rest button { width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: none; color: var(--accent); font-size: 17px; }
+.set-rest button { width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: radial-gradient(circle, var(--soft) 13.5px, transparent 14px); color: var(--accent); font-size: 16px; }
 .set-rest button:last-child { width: 48px; }
+.set-rest button:active { box-shadow: none; filter: brightness(1.25); }
 .set-rest .sign, .rest-run .sign { display: block; margin: auto; }
 .set-rest select { width: 52px; height: 36px; padding: 0; border: 0; background: none; appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .set-rest option { background: var(--card); }

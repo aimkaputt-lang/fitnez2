@@ -814,7 +814,7 @@ document.addEventListener("click", e => {
 // Hellt das angetippte Element kurz auf.
 function flash(el) {
   if (!el || el.disabled) return;
-  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name, .fold button")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
+  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name, .fold button, .set-rest button")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
   const tile = el.matches(".plan-open") && el.closest(".plan-tile");
   for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
 }
