@@ -287,7 +287,7 @@ const elapsed = s => clock(Math.max(0, Math.floor((Date.now() - s.start) / 1000)
 const restText = sec => sec ? clock(sec) : "Aus";
 function restCell(set, i, k, live) {
   const running = live && set.pause?.end > Date.now();
-  return `<div class="set-rest${set.rested ? " rested" : ""}${running ? " running" : ""}"><input data-rest data-i="${i}" data-k="${k}" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${restText(set.rest)}" aria-label="Pause nach Satz ${k + 1}, Minuten und Sekunden">${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><span class="run fill" aria-hidden="true"><span><b></b></span></span><b class="over">${clock(set.rested || 0)}</b><span class="over" role="img" aria-label="Pause geschafft">${tick}</span>` : ""}</div>`;
+  return `<div class="set-rest${set.rested ? " rested" : ""}${running ? " running" : ""}"><input data-rest data-i="${i}" data-k="${k}" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${restText(set.rest)}" aria-label="Pause nach Satz ${k + 1}, Minuten und Sekunden">${live ? `<button class="run" data-act="pause-done" aria-label="Pause abkürzen">${tick}</button><b class="run" role="timer"></b><span class="run fill" aria-hidden="true"><span><b></b></span></span><b class="over">${clock(set.rested || 0)}</b><span class="over" role="img" aria-label="Pause geschafft">${tick}</span>` : ""}</div>`;
 }
 // Die erste Ziffer ist die Minute: 2 wird 2:00, 230 wird 2:30, 1000 wird 10:00.
 const typedDigits = el => el.value.replace(/\D/g, "").slice(0, 4);
@@ -810,7 +810,7 @@ const actions = {
     if (s.done && s.rest && !t.items.every(itemDone)) s.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
     changed(t, false); refreshRow(row, t, i, s); pauseTick();
   },
-  "pause-end"() { endPause(); save(); pauseTick(); },
+  "pause-done"() { const run = runningPause(); if (run) { confirmPause(run); save(); } pauseTick(); },
   pause(b) { b.classList.toggle("paused"); },
   pick() { openPicker(); },
   toggle(b) {
