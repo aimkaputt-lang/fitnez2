@@ -115,3 +115,19 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `shrugs-kurzhantel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0005-F`, `0005-S`)
 - `dead-hang`: Workout Guide, `dead-hang`
 - `farmers-walk`: Workout Guide, `farmer-carry`
+- `schulterdruecken-langhantel`: Workout Guide, `overhead-press`
+- `schulterdruecken-kurzhantel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0012-F`, `0012-S`)
+- `arnold-press`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0006-F`, `0006-S`)
+- `schulterpresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0003-F`, `0003-S`)
+- `push-press`: Workout Guide, `push-press`
+- `landmine-press`: Workout Guide, `landmine-press`
+- `seitheben`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0018-F`, `0018-S`)
+- `seitheben-maschine`: Workout Guide, `machine-lateral-raise`
+- `frontheben`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0033-F`, `0033-S`)
+- `frontheben-am-kabel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0008-F`, `0008-S`)
+- `vorgebeugtes-seitheben`: Workout Guide, `bent-over-rear-delt-raise`
+- `face-pulls`: Workout Guide, `face-pull`
+- `aufrechtes-rudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0014-F`, `0014-S`)
+- `band-pull-aparts`: Workout Guide, `band-pull-apart`
+- `pike-push-ups`: Workout Guide, `pike-push-up`
+- `handstand-liegestuetze`: Workout Guide, `handstand-push-up`
