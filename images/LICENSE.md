@@ -154,3 +154,42 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `trizeps-dips`: Workout Guide, `dip`
 - `bank-dips`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0162-relaxation`, `0162-tension`)
 - `enge-liegestuetze`: Workout Guide, `diamond-push-up`
+- `kniebeugen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0122-F`, `0122-S`)
+- `frontkniebeugen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0138-F`, `0138-S`)
+- `kniebeugen-multipresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0124-F`, `0124-S`)
+- `goblet-squat`: Workout Guide, `goblet-squat`
+- `hackenschmidt-kniebeugen`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0123-F`, `0123-S`)
+- `beinpresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0127-F`, `0127-S`)
+- `beinstrecker`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0142-F`, `0142-S`)
+- `beinbeuger-liegend`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0117-F`, `0117-S`)
+- `beinbeuger-sitzend`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0119-F`, `0119-S`)
+- `rumaenisches-kreuzheben`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0118-F`, `0118-S`)
+- `gestrecktes-kreuzheben`: Workout Guide, `romanian-deadlift`
+- `rumaenisches-kreuzheben-kurzhantel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0107-F`, `0107-S`)
+- `ausfallschritte`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0115-F`, `0115-S`)
+- `gehende-ausfallschritte`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0121-F`, `0121-S`)
+- `ausfallschritte-rueckwaerts`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0129-F`, `0129-S`)
+- `bulgarische-split-squats`: Workout Guide, `bulgarian-split-squat`
+- `step-ups`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0137-F`, `0137-S`)
+- `adduktorenmaschine`: Workout Guide, `hip-adduction-machine`
+- `kniebeugen-ohne-gewicht`: Workout Guide, `bodyweight-squat`
+- `pistol-squats`: Workout Guide, `pistol-squat`
+- `nordic-curls`: Workout Guide, `nordic-hamstring-curl`
+- `wandsitzen`: Workout Guide, `wall-sit`
+- `wadenheben-stehend`: Workout Guide, `standing-calf-raise`
+- `wadenheben-sitzend`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0279-relaxation`, `0279-tension`)
+- `wadenheben-an-der-beinpresse`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0273-relaxation`, `0273-tension`)
+- `wadenheben-ohne-gewicht`: Workout Guide, `calf-raise`
+- `hip-thrust`: Workout Guide, `hip-thrust`
+- `glute-bridge`: Workout Guide, `glute-bridge`
+- `einbeinige-glute-bridge`: Workout Guide, `single-leg-glute-bridge`
+- `sumo-kreuzheben`: Workout Guide, `sumo-deadlift`
+- `kabel-kickbacks`: Workout Guide, `machine-glute-kickback`
+- `abduktorenmaschine`: Workout Guide, `hip-abduction-machine`
+- `hueftabduktion-am-kabel`: Workout Guide, `cable-standing-hip-abduction`
+- `donkey-kicks`: Workout Guide, `donkey-kick`
+- `fire-hydrants`: Workout Guide, `fire-hydrant`
+- `clamshells`: Workout Guide, `clamshell`
+- `seitwaertsgehen-mit-band`: Workout Guide, `banded-lateral-walk`
+- `kettlebell-swings`: Workout Guide, `kettlebell-swing`
+- `trap-bar-kreuzheben`: Workout Guide, `trap-bar-deadlift`
