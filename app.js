@@ -45,6 +45,7 @@ function cleanSession(s) {
       sets: arr(i.sets).map(x => {
         const tw = num(x.tw), tr = num(x.tr) ?? num(i.target);
         return { w: num(x.w), r: num(x.r), done: !!x.done, ...(tw != null && { tw }), ...(tr != null && { tr }), ...restOf(x, i),
+          ...(num(x.rested) && { rested: x.rested }),
           ...(num(x.pause?.end) && num(x.pause.total) && { pause: { end: x.pause.end, total: x.pause.total } }) };
       })
     }))
@@ -281,7 +282,7 @@ const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "s
 const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 function restCell(set, i, k, live) {
   const now = set.rest || 0, at = `data-i="${i}" data-k="${k}"`;
-  return `<div class="set-rest"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button>${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><button class="run" data-act="pause-more" aria-label="15 Sekunden länger">${plus}</button>` : ""}</div>`;
+  return `<div class="set-rest${set.rested ? " rested" : ""}"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button>${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><button class="run" data-act="pause-more" aria-label="15 Sekunden länger">${plus}</button><span class="run fill" aria-hidden="true"><span><b></b></span></span><b class="over">${clock(set.rested || 0)}</b><span class="over" role="img" aria-label="Pause geschafft">${tick}</span>` : ""}</div>`;
 }
 // Folgende Sätze mit derselben Pause ändern sich mit, so reicht eine Eingabe im ersten Satz.
 function setRest({ i, k }, change) {
@@ -297,19 +298,34 @@ function runningPause() {
   for (const [i, it] of (db.active?.items || []).entries()) for (const [k, set] of it.sets.entries()) if (set.pause) return { set, i, k };
 }
 function endPause() { const run = runningPause(); if (run) delete run.set.pause; }
+const restCellOf = run => route().view === "workout" && $(`[data-rest][data-i="${run.i}"][data-k="${run.k}"]`)?.parentElement;
+// Der Balken und die dunkle Zeit darauf laufen gegeneinander, so bleibt die Zeit stehen. Der Browser bewegt beide selbst, daher ohne Ruckeln.
+function runFill(cell, { end, total }) {
+  const now = total * 1000 - (end - Date.now()), key = `${end}/${total}`;
+  if (cell.dataset.fill !== key) {
+    cell.dataset.fill = key;
+    cell.fill?.forEach(a => a.cancel());
+    const bar = cell.querySelector(".fill");
+    cell.fill = [[bar, -100], [bar.firstChild, 100]].map(([el, x]) => el.animate({ transform: [`translateX(${x}%)`, "translateX(0)"] }, { duration: total * 1000, fill: "both" }));
+  }
+  if (Math.abs((cell.fill[0].currentTime ?? -1e9) - now) > 250) cell.fill.forEach(a => { a.currentTime = Math.max(0, now); });
+}
 function pauseTick() {
-  const run = runningPause();
-  let cell = null;
+  const run = runningPause(), cell = run && restCellOf(run);
+  let running = null;
   if (run) {
-    const { end, total } = run.set.pause, left = (end - Date.now()) / 1000;
-    if (left <= 0) { endPause(); save(); toast("Pause vorbei"); }
-    else if (route().view === "workout" && (cell = $(`[data-rest][data-i="${run.i}"][data-k="${run.k}"]`)?.parentElement)) {
-      cell.querySelector("b").textContent = clock(Math.ceil(left));
-      cell.style.setProperty("--done", `${Math.max(0, 100 - left / total * 100)}%`);
+    const { pause } = run.set, left = (pause.end - Date.now()) / 1000;
+    if (left <= 0) {
+      endPause(); run.set.rested = pause.total; save(); toast("Pause vorbei");
+      if (cell) { cell.querySelector("b.over").textContent = clock(pause.total); cell.classList.add("rested"); }
+    } else if (cell) {
+      running = cell;
+      cell.querySelectorAll("b:not(.over)").forEach(b => { b.textContent = clock(Math.ceil(left)); });
+      cell.classList.add("running");
+      runFill(cell, pause);
     }
   }
-  document.querySelectorAll(".set-rest.running").forEach(el => el !== cell && el.classList.remove("running"));
-  cell?.classList.add("running");
+  document.querySelectorAll(".set-rest.running").forEach(el => el !== running && el.classList.remove("running"));
 }
 function planPage(it, i) {
   const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
@@ -751,6 +767,7 @@ const actions = {
     const row = b.closest(".set-row");
     for (const f of ["w", "r"]) row.querySelector(`[data-f="${f}"]`).value = inputNum(s[f]);
     endPause();
+    delete s.rested; restCellOf({ i, k }).classList.remove("rested");
     if (s.done && s.rest && !t.items.every(itemDone)) s.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
     changed(t, false); refreshRow(row, t, i, s); pauseTick();
   },
