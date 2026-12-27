@@ -90,6 +90,9 @@ const sorted = () => [...db.sessions].sort((a, b) => b.start - a.start);
 const hasData = (s, type) => s.r > 0 || (type === "cardio" && s.w > 0);
 const validSets = item => item.sets.filter(s => hasData(s, exercise(item.ex).type));
 const setCount = s => s.items.reduce((n, i) => n + validSets(i).length, 0);
+// Ohne Werte abgehakte Sätze gehören zum Workout, zählen aber in keiner Statistik.
+const keptSets = item => item.sets.filter(s => s.done || hasData(s, exercise(item.ex).type));
+const keptCount = s => s.items.reduce((n, i) => n + keptSets(i).length, 0);
 // Bei unterstützten Übungen ist das eingestellte Gewicht eine Hilfe und kein bewegtes Gewicht. Weniger ist dort besser.
 const assisted = id => id.startsWith("unterstuetzte-");
 const volume = s => s.items.reduce((sum, i) => {
@@ -273,7 +276,7 @@ function viewTraining() {
       <div class="cats" id="recent" ${closed ? "hidden" : ""}>${recent.map(s => `<div class="cat-tile plan-tile"><a class="plan-open" href="${link("session", s.id)}">${planPicture(s)}<span>${esc(s.name)}</span><span class="muted">${day(s.start, { weekday: "short", day: "numeric", month: "short" })}</span></a>
         <button class="icon more" data-act="session-menu" data-id="${esc(s.id)}" aria-haspopup="menu" aria-label="Optionen für ${esc(s.name)} vom ${day(s.start)}">${dots}</button></div>`).join("")}</div>` : "");
 }
-const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${setCount(s)} ${setCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
+const sessionList = list => `<ul class="list">${list.map(s => `<li><a class="item" href="${link("session", s.id)}"><span class="grow"><b>${esc(s.name)}</b><span class="muted">${day(s.start)}, ${keptCount(s)} ${keptCount(s) === 1 ? "Satz" : "Sätze"}</span></span><span class="muted">${volume(s) ? fmt(volume(s), 0) + " kg" : ""} ›</span></a></li>`).join("")}</ul>`;
 
 let planId = "", planAt = 0, sortedAt = 0;
 const setRow = (cells, name, tag = "div", attrs = "") => `<${tag} class="set-row ${cells.cls || ""}" ${attrs}><span class="set-no">${cells.no}</span>${cells.id ? `<a class="set-name" href="${link("exercise", cells.id)}"><span>${name}</span></a>` : `<span class="set-name"><span>${name}</span></span>`}${cells.rest}</${tag}>`;
@@ -329,16 +332,21 @@ function pauseTick() {
   document.querySelectorAll(".set-rest.running").forEach(el => el !== running && el.classList.remove("running"));
 }
 function planPage(it, i) {
-  const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name);
-  return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="–" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
+  const ex = exercise(it.ex), t = TYPES[ex.type], name = esc(ex.name), ph = placeholders(it);
+  return setHead(t) + it.sets.map((x, k) => setRow({ id: ex.id, no: k + 1, rest: ["w", "r"].map(f => `<input inputmode="decimal" autocomplete="off" data-plan-set="${k}" data-i="${i}" data-f="${f}" value="${inputNum(x[f])}" placeholder="${inputNum(ph[k][f]) || "–"}" aria-label="${name}, Satz ${k + 1}, ${t[f]}">`).join("")
       + `<button class="set-del" data-act="plan-del-set" data-i="${i}" data-k="${k}" aria-label="Satz ${k + 1} löschen">${cross}</button>`, cls: "timed" }, name) + restCell(x, i, k)).join("")
-    + addRow(it.sets, name, "plan-add-set", i, it.sets.at(-1))
+    + addRow(it.sets, name, "plan-add-set", i, nextPlanSet(it))
     + `<button class="btn danger full" data-act="remove-item" data-i="${i}">Übung entfernen</button>`;
 }
-// Werte, die ein weiterer Satz im laufenden Training vorschlägt.
+// Werte, die ein weiterer Satz vorschlägt.
 function nextSet(it, start) {
-  const last = it.sets.at(-1), ph = placeholders(it, start).at(-1);
-  return { w: last?.w ?? ph?.w ?? null, r: last?.r ?? ph?.r ?? null };
+  const end = it.sets.at(-1), ph = placeholders({ ...it, sets: [...it.sets, {}] }, start), now = ph.at(-2), same = historyOf(it.ex, start)[0]?.sets[it.sets.length];
+  const value = f => same?.[f] ?? end?.[f] ?? now?.[f] ?? ph.at(-1)[f];
+  return { w: value("w"), r: value("r") };
+}
+function nextPlanSet(it) {
+  const end = it.sets.at(-1), next = nextSet(it);
+  return { w: end?.w ?? next.w, r: end?.r ?? next.r };
 }
 function livePage(it, i, start) {
   const ex = exercise(it.ex, it.name), t = TYPES[ex.type], name = esc(ex.name), ph = placeholders(it, start), last = historyOf(it.ex, start)[0];
@@ -440,18 +448,26 @@ function markItem(behavior) {
   if (on) strip.scrollTo({ left: on.offsetLeft - (strip.clientWidth - on.offsetWidth) / 2, behavior });
 }
 
+// Vorschlag je Satz: die Werte vom letzten Mal, sonst die Vorlage, sonst der Satz davor.
 function placeholders(item, start) {
   const last = historyOf(item.ex, start)[0]?.sets || [];
+  let before = {};
   return item.sets.map((set, i) => {
-    const prev = last[Math.min(i, last.length - 1)];
-    return { w: set.tw ?? prev?.w ?? null, r: set.tr ?? prev?.r ?? null };
+    const same = last[i], end = last.at(-1);
+    const hint = f => same?.[f] ?? set["t" + f] ?? end?.[f] ?? before[f] ?? null, ph = { w: hint("w"), r: hint("r") };
+    before = { w: set.w ?? ph.w, r: set.r ?? ph.r };
+    return ph;
   });
+}
+function refreshHints(page, it, start, plan) {
+  const ph = placeholders(it, start), next = plan ? nextPlanSet(it) : nextSet(it, start);
+  page.querySelectorAll("input[data-f]").forEach(el => { el.placeholder = inputNum(ph[+(el.dataset.set ?? el.dataset.planSet)][el.dataset.f]) || "–"; });
+  page.querySelectorAll("[data-next]").forEach(n => { n.textContent = inputNum(next[n.dataset.next]) || "–"; });
 }
 function refreshRow(row, t, i, s) {
   row.classList.toggle("done", s.done); row.querySelector(".check").setAttribute("aria-pressed", s.done);
   document.querySelectorAll(".strip button")[i].classList.toggle("all-done", itemDone(t.items[i]));
-  const next = nextSet(t.items[i], t.start);
-  row.parentElement.querySelectorAll("[data-next]").forEach(n => { n.textContent = inputNum(next[n.dataset.next]) || "–"; });
+  refreshHints(row.parentElement, t.items[i], t.start);
 }
 function viewWorkout() {
   const s = db.active;
@@ -461,7 +477,7 @@ function viewWorkout() {
     <div class="dlg-foot row"><button class="btn danger full" data-act="discard">Workout verwerfen</button></div>`;
 }
 // Abgeschlossene Workouts sind nur zum Ansehen.
-const doneItems = s => s.items.map(it => ({ ...it, sets: validSets(it) })).filter(it => it.sets.length);
+const doneItems = s => s.items.map(it => ({ ...it, sets: keptSets(it) })).filter(it => it.sets.length);
 function donePage(it) {
   const ex = exercise(it.ex, it.name), t = TYPES[ex.type];
   return setHead(t, "view") + it.sets.map((x, k) => setRow({ id: ex.missing ? "" : ex.id, cls: "view", no: k + 1, rest: ["w", "r"].map(f => `<span class="set-value">${inputNum(x[f]) || "–"}</span>`).join("") }, esc(ex.name))).join("");
@@ -469,7 +485,7 @@ function donePage(it) {
 function viewSession(id) {
   const s = db.sessions.find(x => x.id === id);
   if (!s) return notFound();
-  const n = setCount(s), time = new Date(s.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
+  const n = keptCount(s), time = new Date(s.start).toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" });
   return `<header class="row live-head"><a class="icon" href="${sessionBack}" aria-label="Zurück">‹</a><div class="grow"><h1>${esc(s.name)}</h1><span class="muted">${day(s.start)}, ${time} Uhr<br>${duration(s)}, ${n} ${n === 1 ? "Satz" : "Sätze"}${volume(s) ? `, ${fmt(volume(s), 0)} kg` : ""}</span></div><button class="icon round more" data-act="session-menu" data-id="${esc(s.id)}" data-full aria-haspopup="menu" aria-label="Optionen">${dots}</button></header>
     ${carousel(doneItems(s), donePage, false)}`;
 }
@@ -711,14 +727,14 @@ const actions = {
     save(); go("#/workout");
   },
   async finish() {
-    const s = db.active, total = s.items.reduce((n, i) => n + i.sets.length, 0), filled = setCount(s);
+    const s = db.active, total = s.items.reduce((n, i) => n + i.sets.length, 0), filled = keptCount(s);
     if (!filled) {
       if (!await ask("Workout beenden?", "Es ist nichts eingetragen, deshalb wird es nicht gespeichert.", "Beenden", false)) return;
       db.active = null; save(); toast("Workout beendet"); return go("#/training");
     }
     const open = total - filled;
     if (!await ask("Workout beenden?", open ? `${open} ${open === 1 ? "Satz ist" : "Sätze sind"} nicht ausgefüllt und ${open === 1 ? "wird" : "werden"} nicht gespeichert.` : "", "Beenden", false)) return;
-    s.items.forEach(i => { i.sets = validSets(i).map(x => ({ w: x.w, r: x.r, done: true, ...restOf(x) })); });
+    s.items.forEach(i => { i.sets = keptSets(i).map(x => ({ w: x.w, r: x.r, done: true, ...restOf(x) })); });
     s.items = s.items.filter(i => i.sets.length);
     s.end = s.updated = Date.now();
     db.sessions.push(s); db.active = null;
@@ -758,7 +774,7 @@ const actions = {
     if (!s.done) {
       const ph = placeholders(item, t.start)[k], w = s.w ?? ph.w, r = s.r ?? ph.r;
       const missing = type === "cardio" ? (w > 0 || r > 0 ? "" : "r") : type === "kg" && w == null ? "w" : r > 0 ? "" : "r";
-      if (missing) {
+      if (missing && (w != null || r != null)) {
         $(`[data-set="${k}"][data-i="${i}"][data-f="${missing}"]`).focus();
         return toast(missing === "w" ? "Bitte Gewicht eintragen" : `Bitte ${TYPES[type].r} eintragen`);
       }
@@ -882,8 +898,7 @@ document.addEventListener("input", e => {
   else if ("planSet" in d) {
     const p = target(), v = parseInput(el.value);
     p.items[+d.i].sets[+d.planSet][d.f] = d.f === "r" ? v || null : v;
-    const next = el.closest(".plan-page").querySelector(`[data-next="${d.f}"]`);
-    if (next) next.textContent = inputNum(p.items[+d.i].sets.at(-1)[d.f]) || "–";
+    refreshHints(el.closest(".plan-page"), p.items[+d.i], undefined, true);
     changed(p, false);
   } else if ("set" in d) {
     const t = target(), s = t.items[+d.i].sets[+d.set];
