@@ -188,7 +188,7 @@ dialog[open] { display: flex; flex-direction: column; }
 .live-page > * { flex: none; }
 .live-page > .plan-pages { flex: 1; margin: 0 -14px; }
 .live-page .plan-top { padding: 26px 0 10px; }
-.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 14px; padding: 4px; background: var(--card); border: 1px solid var(--line); border-radius: 20px; }
+.tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 4px 0 14px; }
 .tabs button { min-height: 42px; padding: 0 4px; border: 0; border-radius: 15px; background: none; color: var(--muted); font-weight: 600; }
 .tabs [aria-pressed=true] { background: var(--accent); color: var(--on-accent); }
 .ex-name { margin: 14px 0 0; }
