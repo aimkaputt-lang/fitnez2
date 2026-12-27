@@ -183,9 +183,11 @@ dialog[open] { display: flex; flex-direction: column; }
 .done .set-no { background: #0000003d; }
 .done .set-check { width: 52px; height: 52px; margin: -2px; background: var(--rest); }
 .swiping .set-check { box-shadow: none; }
+.swiping, .settling { overflow: hidden; }
+.settling { transition: width .18s ease-out; }
 .settling .set-check { transition: transform .18s ease-out; }
 .set-row.deleting { background: var(--danger-tint); border-color: var(--danger); }
-.deleting .set-check, .done.deleting .set-check { background: var(--danger); color: var(--on-accent); }
+.deleting .set-check, .done.deleting .set-check { background: var(--danger); color: #fff; }
 .strip button.all-done { position: relative; opacity: 1; }
 .strip button.all-done:not([aria-current]) .thumb { opacity: .35; }
 .badge { display: none; }
@@ -219,23 +221,25 @@ html:has(.live-page, #plan[open], #dialog[open]) nav { display: none; }
 .set-add .set-no { background: none; }
 .set-add .set-name { text-align: left; }
 .set-add > :not(.set-plus) { opacity: .55; }
-.set-row.timed { margin-bottom: 5px; }
-.set-rest { position: relative; isolation: isolate; overflow: hidden; display: flex; align-items: center; justify-content: center; height: 36px; margin-bottom: 12px; border-radius: 18px; }
-.set-rest button { width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: radial-gradient(circle, var(--soft) 13.5px, transparent 14px); color: var(--accent); font-size: 16px; }
+.set-row.timed { margin-bottom: 3px; }
+.set-rest { position: relative; isolation: isolate; display: flex; align-items: center; justify-content: center; height: 22px; margin-bottom: 3px; border-radius: 18px; transition: height .35s ease, margin .35s ease, background-color .35s; }
+.set-rest.running { height: 36px; margin: 7px 0 12px; overflow: hidden; background: var(--well); }
+.set-rest input { position: absolute; left: 50%; top: 50%; width: 140px; height: 32px; padding: 0; transform: translate(-50%, -50%); border: 0; border-radius: 16px; background: none; text-align: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.set-rest input:focus { z-index: 2; background: var(--soft); }
+.set-rest input::placeholder { color: var(--muted); }
+.set-rest.running input:not(:focus) { color: transparent; }
+.set-rest button { position: absolute; z-index: 1; left: calc(50% - 68px); width: 42px; height: 36px; padding: 0; border: 0; border-radius: 18px; background: radial-gradient(circle, var(--soft) 13.5px, transparent 14px); color: var(--accent); font-size: 16px; }
 .set-rest button:active { box-shadow: none; filter: brightness(1.25); }
 .set-rest .sign { display: block; margin: auto; }
-.set-rest select { width: 52px; height: 36px; padding: 0; border: 0; background: none; appearance: none; -webkit-appearance: none; text-align: center; text-align-last: center; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .set-rest b { width: 52px; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; }
-.set-rest.running { background: var(--well); }
-.set-rest.running button { z-index: 1; }
 .set-rest .fill, .fill span { position: absolute; inset: 0; will-change: transform; }
+.set-rest .fill, .set-rest b { pointer-events: none; }
 .set-rest .fill { overflow: hidden; background: var(--rest); color: var(--on-accent); }
 .fill span { display: flex; align-items: center; justify-content: center; }
 .set-rest .over { color: var(--rest); }
 span.over { width: 42px; font-size: 18px; }
 .set-rest.rested { padding-left: 42px; }
-.set-rest:not(.running) .run, .set-rest.running > :not(.run), .set-rest:not(.rested) .over, .set-rest.rested > :not(.over) { display: none; }
-.set-rest option { background: var(--card); }
+.set-rest:not(.running) .run, .set-rest.running > .over, .set-rest:not(.rested) .over, .set-rest.rested:not(.running) input { display: none; }
 .set-plus { color: var(--accent); font-size: 28px; line-height: 1; }
 #menu { position: fixed; margin: 0; width: max-content; min-width: 160px; height: fit-content; border: 1px solid var(--line); border-radius: 20px; background: var(--soft); overflow: hidden; box-shadow: 0 8px 24px #000a; }
 #menu .sign { flex: none; font-size: 18px; margin: 0; }

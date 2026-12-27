@@ -9,7 +9,7 @@ const TYPES = {
 const $ = s => document.querySelector(s);
 const main = $("#main"), dialog = $("#dialog"), planDialog = $("#plan"), askDialog = $("#ask"), menu = $("#menu"), tip = $("#tip");
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), minus = sign("M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6"), trash = sign("M4 6.5h16M9 6.5V4h6v2.5M6 6.5l1 14h10l1-14M10 11v5.5M14 11v5.5", "trash");
+const sign = (d, cls = "") => `<svg class="sign ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`, plus = sign("M12 3v18M3 12h18"), pen = sign("M4 20l1-4.5L16.5 4a2.1 2.1 0 0 1 3 0l.5.5a2.1 2.1 0 0 1 0 3L8.5 19z"), cross = sign("M4.5 4.5l15 15M19.5 4.5l-15 15", "no"), tick = sign("M3.5 13l5.5 5.5L20.5 6"), trash = sign("M4 6.5h16M9 6.5V4h6v2.5M6 6.5l1 14h10l1-14M10 11v5.5M14 11v5.5", "trash");
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const fmt = (n, d = 2) => n == null ? "" : n.toLocaleString("de-DE", { maximumFractionDigits: d });
 const day = (t, o = { weekday: "short", day: "numeric", month: "short", year: "numeric" }) => new Date(t).toLocaleDateString("de-DE", o);
@@ -22,10 +22,10 @@ const str = (v, max = 100) => typeof v === "string" ? v.slice(0, max) : "";
 const arr = v => Array.isArray(v) ? v.filter(x => x && typeof x === "object") : [];
 const count = (v, fallback, max) => Math.min(max, Math.max(1, Math.round(num(v) || fallback)));
 
-// Pause nach dem Satz in Sekunden, in Schritten von 15. Kurzzeitig stand sie an der Übung statt am Satz.
-const REST_STEP = 15, REST_MAX = 600, REST_NEW = 120;
+// Pause nach dem Satz in Sekunden. Kurzzeitig stand sie an der Übung statt am Satz.
+const REST_MAX = 3599, REST_NEW = 120;
 function restOf(set, item) {
-  const rest = Math.min(REST_MAX, Math.round((num(set.rest) ?? num(item?.rest) ?? 0) / REST_STEP) * REST_STEP);
+  const rest = Math.min(REST_MAX, Math.round(num(set.rest) ?? num(item?.rest) ?? 0));
   return rest ? { rest } : {};
 }
 // Früher stand in Vorlagen nur die Anzahl der Sätze und ein gemeinsames Ziel.
@@ -284,18 +284,37 @@ const setHead = (t, cls = "") => `<div class="set-row set-head ${cls}"><span>Sat
 const addRow = (sets, name, act, i, next) => sets.length < 20 ? setRow({ cls: "set-add", no: sets.length + 1, rest: ["w", "r"].map(f => `<span data-next="${f}">${inputNum(next[f]) || "–"}</span>`).join("") + `<span class="set-plus">${plus}</span>` }, name, "button", `data-act="${act}" data-i="${i}" aria-label="Satz hinzufügen"`) : "";
 const clock = sec => `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
 const elapsed = s => clock(Math.max(0, Math.floor((Date.now() - s.start) / 1000))).padStart(5, "0");
+const restText = sec => sec ? clock(sec) : "Aus";
 function restCell(set, i, k, live) {
-  const now = set.rest || 0, at = `data-i="${i}" data-k="${k}"`;
-  return `<div class="set-rest${set.rested ? " rested" : ""}"><button data-act="rest-step" ${at} data-by="-1" aria-label="Pause nach Satz ${k + 1} kürzer">${minus}</button><select data-rest ${at} aria-label="Pause nach Satz ${k + 1}">${Array.from({ length: REST_MAX / REST_STEP + 1 }, (_, n) => n * REST_STEP).map(v => `<option value="${v}" ${v === now ? "selected" : ""}>${v ? clock(v) : "Aus"}</option>`).join("")}</select><button data-act="rest-step" ${at} data-by="1" aria-label="Pause nach Satz ${k + 1} länger">${plus}</button>${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><button class="run" data-act="pause-more" aria-label="15 Sekunden länger">${plus}</button><span class="run fill" aria-hidden="true"><span><b></b></span></span><b class="over">${clock(set.rested || 0)}</b><span class="over" role="img" aria-label="Pause geschafft">${tick}</span>` : ""}</div>`;
+  const running = live && set.pause?.end > Date.now();
+  return `<div class="set-rest${set.rested ? " rested" : ""}${running ? " running" : ""}"><input data-rest data-i="${i}" data-k="${k}" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="${restText(set.rest)}" aria-label="Pause nach Satz ${k + 1}, Minuten und Sekunden">${live ? `<button class="run" data-act="pause-end" aria-label="Pause beenden">${cross}</button><b class="run" role="timer"></b><span class="run fill" aria-hidden="true"><span><b></b></span></span><b class="over">${clock(set.rested || 0)}</b><span class="over" role="img" aria-label="Pause geschafft">${tick}</span>` : ""}</div>`;
+}
+// Die erste Ziffer ist die Minute: 2 wird 2:00, 230 wird 2:30, 1000 wird 10:00.
+const typedDigits = el => el.value.replace(/\D/g, "").slice(0, 4);
+function parseRest(d) {
+  const at = d.length === 4 ? 2 : 1;
+  return Math.min(REST_MAX, d.slice(0, at) * 60 + +d.slice(at).padEnd(2, "0"));
+}
+function typeRest(el) {
+  const d = typedDigits(el), at = d.length === 4 ? 2 : 1;
+  el.value = d.length > 1 ? `${d.slice(0, at)}:${d.slice(at)}` : d;
+}
+function commitRest(el) {
+  const { i, k } = el.dataset, d = typedDigits(el), set = target()?.items[+i]?.sets[+k];
+  if (!set) return;
+  if (d) setRest(+i, +k, parseRest(d));
+  el.value = restText(set.rest);
 }
 // Folgende Sätze mit derselben Pause ändern sich mit, so reicht eine Eingabe im ersten Satz.
-function setRest({ i, k }, change) {
-  const t = target(), { sets } = t.items[+i], old = sets[+k].rest || 0, sec = Math.max(0, Math.min(REST_MAX, change(old)));
-  for (let n = +k; n < sets.length && (sets[n].rest || 0) === old; n++) {
+function setRest(i, k, sec) {
+  const t = target(), { sets } = t.items[i], old = sets[k].rest || 0, { pause } = sets[k];
+  for (let n = k; n < sets.length && (sets[n].rest || 0) === old; n++) {
     if (sec) sets[n].rest = sec; else delete sets[n].rest;
-    $(`[data-rest][data-i="${i}"][data-k="${n}"]`).value = sec;
+    const el = $(`[data-rest][data-i="${i}"][data-k="${n}"]`);
+    if (el) el.value = restText(sec);
   }
-  changed(t, false);
+  if (pause && sec) { pause.end += (sec - pause.total) * 1000; pause.total = sec; } else delete sets[k].pause;
+  changed(t, false); pauseTick();
 }
 // Läuft eine Pause, füllt sich die Leiste unter dem abgehakten Satz.
 function runningPause() {
@@ -791,9 +810,7 @@ const actions = {
     if (s.done && s.rest && !t.items.every(itemDone)) s.pause = { end: Date.now() + s.rest * 1000, total: s.rest };
     changed(t, false); refreshRow(row, t, i, s); pauseTick();
   },
-  "rest-step"(b) { setRest(b.dataset, old => old + b.dataset.by * REST_STEP); },
   "pause-end"() { endPause(); save(); pauseTick(); },
-  "pause-more"() { const p = runningPause()?.set.pause; if (p) { p.end += 15000; p.total += 15; save(); } pauseTick(); },
   pause(b) { b.classList.toggle("paused"); },
   pick() { openPicker(); },
   toggle(b) {
@@ -866,7 +883,16 @@ function parseInput(value) {
 }
 
 /* ---------- Ereignisse ---------- */
+// Safari lässt den Cursor beim Antippen eines Knopfs im Feld, die Pause muss aber vorher übernommen sein.
+function leaveRest(next) {
+  const el = document.activeElement;
+  if (el?.matches("[data-rest]") && el !== next) el.blur();
+}
+document.addEventListener("focusin", e => { const el = e.target; if (el.matches("[data-rest]")) { el.placeholder = el.value; el.value = ""; } });
+document.addEventListener("focusout", e => { if (e.target.matches("[data-rest]")) commitRest(e.target); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-rest]")) e.target.blur(); });
 document.addEventListener("click", e => {
+  leaveRest(e.target);
   const b = e.target.closest("[data-act]");
   flash(e.target.closest("button, a, input, select, label.btn"));
   if (b && !b.disabled) actions[b.dataset.act](b);
@@ -874,16 +900,17 @@ document.addEventListener("click", e => {
 // Hellt das angetippte Element kurz auf.
 function flash(el) {
   if (!el || el.disabled) return;
-  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name, .fold button, .set-rest button")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
+  if (el.matches(".strip button, .strip-add, .demo, .back, .set-name, .fold button, .set-rest *")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
   if (el.matches("nav a, .bare")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
   const tile = el.matches(".plan-open") && el.closest(".plan-tile");
   for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
 }
-// Den Haken nach links wischen löscht den Satz.
+// Den Haken nach links wischen löscht den Satz. Die Zeile wird dabei von rechts abgeschnitten.
 let swipe = null, swipedAt = 0;
 function swipeTo(d) {
-  const { knob, row, max } = swipe, del = d > max * .7;
+  const { knob, row, max, width } = swipe, del = d > max * .7;
   knob.style.transform = `translateX(${-d}px)`;
+  row.style.width = `${width - d}px`;
   if (del === swipe.del) return;
   swipe.del = del;
   row.classList.toggle("deleting", del);
@@ -893,7 +920,7 @@ document.addEventListener("pointerdown", e => {
   const knob = e.target.closest(".set-check");
   if (!knob || !e.isPrimary || e.button || swipe) return;
   const row = knob.closest(".set-row");
-  swipe = { knob, row, id: e.pointerId, x: e.clientX, max: knob.getBoundingClientRect().left - row.getBoundingClientRect().left, on: false, del: false };
+  swipe = { knob, row, id: e.pointerId, x: e.clientX, max: knob.getBoundingClientRect().left - row.getBoundingClientRect().left, width: row.offsetWidth, on: false, del: false };
 });
 document.addEventListener("pointermove", e => {
   if (!swipe || swipe.closing || e.pointerId !== swipe.id) return;
@@ -901,7 +928,10 @@ document.addEventListener("pointermove", e => {
   if (!swipe.on) {
     if (d < 8) return;
     swipe.on = true;
+    leaveRest();
     swipe.knob.setPointerCapture(e.pointerId);
+    // Feste Spalten, damit sich beim Schmalerwerden nichts verschiebt.
+    swipe.row.style.gridTemplateColumns = getComputedStyle(swipe.row).gridTemplateColumns;
     swipe.row.classList.add("swiping");
   }
   swipeTo(Math.max(0, Math.min(swipe.max, d)));
@@ -917,7 +947,7 @@ for (const type of ["pointerup", "pointercancel"]) document.addEventListener(typ
   await new Promise(ok => setTimeout(ok, 180));
   if (!del || !row.isConnected || !await removeSet(+knob.dataset.i, +knob.dataset.k)) swipeTo(0);
   swipe = null;
-  setTimeout(() => row.classList.remove("settling"), 180);
+  setTimeout(() => { if (!row.matches(".swiping")) { row.classList.remove("settling"); row.style.width = row.style.gridTemplateColumns = ""; } }, 180);
 });
 // Safari wendet :active nur an, wenn die Seite auf Berührungen hört.
 let touch = null;
@@ -938,6 +968,7 @@ document.addEventListener("input", e => {
   if ("search" in d) { listQuery = el.value; $("#results").innerHTML = listResults(); }
   else if ("pickerSearch" in d) { picker.q = el.value; updatePicker(); }
   else if ("planName" in d) { const p = target(); p.name = el.value; changed(p, false); }
+  else if ("rest" in d) typeRest(el);
   else if ("planSet" in d) {
     const p = target(), v = parseInput(el.value);
     p.items[+d.i].sets[+d.planSet][d.f] = d.f === "r" ? v || null : v;
@@ -957,7 +988,6 @@ document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
-  else if ("rest" in d) setRest(d, () => +el.value);
   else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
