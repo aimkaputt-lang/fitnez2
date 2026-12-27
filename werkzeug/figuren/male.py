@@ -12,6 +12,12 @@ def render(g,sp,gr=None):
         for k in sp.get(c,()): art[k]=c
     mk=np.zeros((N,N),np.int32);mk[:4]=mk[-4:]=1;mk[:,:4]=mk[:,-4:]=1
     for k,m in T.items(): mk[m]=NAMEN.index(art[k])+1
+    if sp.get('auto'):
+        import leck
+        zu=list(sp.get('zu',()))
+        for (x,y),c in sp['auto']:
+            s=leck.suche(gr,x,y,[z[0] for z in zu]);print('  ',(x,y),'Lücken',s);zu+=[(a,(x,y),c) for a in s] or [([(x,y),(x,y)],(x,y),c)]
+        sp=dict(sp,zu=zu)
     if sp.get('zu'):
         T2,D2,_=F.teile(gr,[z[0] for z in sp['zu']])
         for _,(x,y),c in sp['zu']:
@@ -58,7 +64,7 @@ if __name__=='__main__':
     os.makedirs('fertig',exist_ok=True)
     global eins
     def eins(i):
-        q,*sp=mod.S[i];gs=mod.QUELLE[i]() if i in getattr(mod,'QUELLE',{}) else F.paar2(q)
+        q,*sp=mod.S[i];F.eng(q);gs=mod.QUELLE[i]() if i in getattr(mod,'QUELLE',{}) else F.paar2(q)
         bl=Image.new('RGB',(2*N,N),(45,43,50))
         for j,((g,gr),s) in enumerate(zip(gs,sp)):
             o=Image.fromarray(np.roll(render(g,s,gr),s.get('dx',0),1));o.save(f'fertig/{i}-{j+1}.png');bl.paste(o,(j*N,0),o)

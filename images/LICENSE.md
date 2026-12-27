@@ -131,3 +131,14 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `band-pull-aparts`: Workout Guide, `band-pull-apart`
 - `pike-push-ups`: Workout Guide, `pike-push-up`
 - `handstand-liegestuetze`: Workout Guide, `handstand-push-up`
+- `langhantel-curls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0211-relaxation`, `0211-tension`), Füße aus `0033-S`
+- `sz-curls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0226-relaxation`, `0226-tension`), Füße aus `0033-S`
+- `kurzhantel-curls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0224-relaxation`, `0224-tension`), Füße aus `0033-S`
+- `hammercurls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0227-relaxation`, `0227-tension`), Füße aus `0033-S`
+- `schraegbank-curls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0214-relaxation`, `0214-tension`)
+- `konzentrationscurls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0220-relaxation`, `0220-tension`)
+- `scottcurls`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0239-relaxation`, `0239-tension`)
+- `curls-am-kabel`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0212-relaxation`, `0212-tension`), Füße aus `0033-S`
+- `hammercurls-am-seil`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0216-relaxation`, `0216-tension`), Füße aus `0033-S`
+- `bizepsmaschine`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0236-relaxation`, `0236-tension`)
+- `reverse-curls`: Workout Guide, `reverse-curl`
