@@ -6,8 +6,9 @@ N=1040;F=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.tt
 def roh(q):
     if q.startswith('wg:'):
         _,s,fr=q.split(':');o=[]
-        for f in fr:
-            a=np.asarray(Image.open(f'{WG}{s}/frame-{f}.png').convert('RGBA')).astype(float);c=a[...,3]*a[...,:3].mean(2)/255
+        teil=s.split('~') if '~' in s else [f'{s}/{f}' for f in fr]   # "wg:a/3~b/1:12": Bilder aus zwei Vorlagen
+        for f in teil:
+            a=np.asarray(Image.open(f'{WG}'+f.replace('/','/frame-')+'.png').convert('RGBA')).astype(float);c=a[...,3]*a[...,:3].mean(2)/255
             c=np.clip(c/np.percentile(c[c>25],85),0,1);o.append((255-c*255).astype('uint8'))
         return o
     if q.endswith('b'): return [beine(a) for a in roh(q[:-1]+'+-S+-F')]
@@ -99,7 +100,7 @@ if __name__=='__main__':
         eng(q)
         L=[]
         for i,(g,gr) in enumerate(paar2(q)):
-            Image.fromarray(g).save(f'lin_{q.replace(":","_")}_{i}.png');g=g if gr is None else gr;T,D,_=teile(g);L.append(karte(g,T,D))
+            Image.fromarray(g).save(f'lin_{q.replace(":","_").replace("/","_")}_{i}.png');g=g if gr is None else gr;T,D,_=teile(g);L.append(karte(g,T,D))
         o=Image.new('RGB',(N*len(L),N))
         for i,x in enumerate(L): o.paste(x,(i*N,0))
-        o.crop((0,0,o.width,N)).save(f'k_{q.replace(":","_")}.png')
+        o.crop((0,0,o.width,N)).save(f'k_{q.replace(":","_").replace("/","_")}.png')

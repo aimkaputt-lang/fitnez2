@@ -23,4 +23,10 @@ ANKER={
 '0279+-S+-F':(0,0,1,1,1,1),
 '0273+-S+-F':(0,0,1,1,1,1),
 'wg:pistol-squat:31':('fest',1.05,0,44),'wg:bodyweight-squat:31':('fest',.87,20,86),'wg:goblet-squat:31':('fest',.84,41,106),'wg:bulgarian-split-squat:31':('fest',1.02,-17,32),
-'wg:nordic-hamstring-curl:31':(0,.72,1,1,.9,1.15),'wg:standing-calf-raise:31':(0,.84,1,1,.9,1.1),'wg:sumo-deadlift:13':('fest',1,0,-46),'wg:trap-bar-deadlift:13':('fest',1,-8,-36),'wg:kettlebell-swing:31':('fest',1,0,-20)}
+'wg:nordic-hamstring-curl:31':(0,.72,1,1,.9,1.15),'wg:standing-calf-raise:31':(0,.84,1,1,.9,1.1),'wg:sumo-deadlift:13':('fest',1,0,-46),'wg:trap-bar-deadlift:13':('fest',1,-8,-36),'wg:kettlebell-swing:31':('fest',1,0,-20),
+# Bauch
+'0291+-S+-F':(.5,0,1,1,.8,1.25),
+'wg:reverse-crunch:21':(.45,.4,1,1,.8,1.25),'wg:bicycle-crunch:31':(.2,.5,.8,1,1.2,1.3),'wg:lying-leg-raise:31':(0,.6,.6,1,.8,1.25),
+'wg:hanging-leg-raise:31':(0,0,1,.45,.85,1.15),'wg:hanging-knee-raise:31':(0,0,1,.4,.85,1.15),'wg:v-up:32':('fest',.72,95,40),
+'wg:mountain-climber:21':(.5,.5,1,1,.92,.98),'wg:russian-twist:13':(0,0,1,1,1,1),'wg:dead-bug:31':(0,.3,.6,1,.6,1.2),
+'wg:fire-hydrant/3~bird-dog/1:12':(.4,.3,1,1,.5,1.3),'wg:cable-woodchop:31':(.6,0,1,1,.8,1.2),'wg:banded-pallof-press:31':(0,.5,1,1,.85,1.15)}

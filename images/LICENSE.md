@@ -193,3 +193,22 @@ Eingefärbte Bearbeitungen: Haut, Hose und Geräte gefüllt, Schattierung ergän
 - `seitwaertsgehen-mit-band`: Workout Guide, `banded-lateral-walk`
 - `kettlebell-swings`: Workout Guide, `kettlebell-swing`
 - `trap-bar-kreuzheben`: Workout Guide, `trap-bar-deadlift`
+- `crunches`: Everkinetic, https://github.com/everkinetic/data/tree/main/dist/png (`0291-relaxation`, `0291-tension`)
+- `reverse-crunches`: Workout Guide, `reverse-crunch`
+- `fahrrad-crunches`: Workout Guide, `bicycle-crunch`
+- `beinheben-liegend`: Workout Guide, `lying-leg-raise`
+- `beinheben-haengend`: Workout Guide, `hanging-leg-raise`
+- `knieheben-haengend`: Workout Guide, `hanging-knee-raise`
+- `klappmesser`: Workout Guide, `v-up`
+- `plank`: Workout Guide, `plank`
+- `seitstuetz`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0113-F`, `0113-S`)
+- `hollow-hold`: Workout Guide, `hollow-body-hold`
+- `l-sit`: Workout Guide, `l-sit-hold`
+- `mountain-climbers`: Workout Guide, `mountain-climber`
+- `russian-twist`: Workout Guide, `russian-twist`
+- `dead-bug`: Workout Guide, `dead-bug`
+- `bird-dog`: Workout Guide, `fire-hydrant`, `bird-dog`
+- `ab-wheel-rollout`: Workout Guide, `ab-wheel`
+- `kabel-crunches`: Workout Guide, `cable-crunch`
+- `holzhacker-am-kabel`: Workout Guide, `cable-woodchop`
+- `pallof-press`: Workout Guide, `banded-pallof-press`, `cable-pallof-hold`
