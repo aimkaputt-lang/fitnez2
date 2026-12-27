@@ -12,9 +12,9 @@ body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -app
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; touch-action: manipulation; }
 :focus { outline: 0; }
-button:active:not(:disabled, .plan-open), a:active:not(.plan-open, nav a), label.btn:active, .plan-tile:has(.plan-open:active), .plan-tile:has(.plan-open:active) .more svg { box-shadow: inset 0 0 0 400px #ffffff24; }
+button:active:not(:disabled, .plan-open), a:active:not(.plan-open, .bare, nav a), label.btn:active, .plan-tile:has(.plan-open:active), .plan-tile:has(.plan-open:active) .more svg { box-shadow: inset 0 0 0 400px #ffffff24; }
 .strip button:active, .strip-frame .strip-add:active, .demo:active, .back:active, .set-name:active, .fold button:active { box-shadow: none; filter: brightness(1.25); }
-nav a:active { filter: brightness(1.25); }
+nav a:active, .bare:active { filter: brightness(1.25); }
 h1 { font-size: 30px; line-height: 1.15; letter-spacing: -.02em; margin: 0; overflow-wrap: anywhere; }
 h2 { font-size: 19px; margin: 28px 0 10px; }
 h3 { font-size: 17px; margin: 0; overflow-wrap: anywhere; }
@@ -39,6 +39,7 @@ nav svg { width: 24px; height: 24px; }
 .btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 8px 16px; border: 0; border-radius: 16px; background: var(--soft); font-weight: 600; text-decoration: none; color: var(--ink); }
 .btn.main { background: var(--accent); color: var(--on-accent); }
 .btn.danger { background: none; color: var(--danger); }
+.btn.bare { padding: 0; background: none; }
 .btn.full { width: 100%; }
 .btn:disabled { opacity: .45; cursor: default; }
 .icon { flex: none; width: 44px; height: 44px; border: 0; border-radius: 16px; background: none; color: var(--muted); font-size: 20px; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }

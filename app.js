@@ -253,7 +253,7 @@ const link = (view, id) => `#/${view}/${encodeURIComponent(id)}`;
 const go = hash => { if (location.hash === hash) render(); else location.hash = hash; };
 const head = (title, right = "") => `<header class="head"><h1>${title}</h1>${right}</header>`;
 const back = (href, text) => `<a class="back" href="${href}">‹ ${text}</a>`;
-const dataLink = `<a class="btn" href="#/data">Daten</a>`;
+const dataLink = `<a class="btn bare" href="#/data">Daten</a>`;
 
 const dots = `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="19" cy="12" r="2"/></svg>`;
 
@@ -838,7 +838,7 @@ document.addEventListener("click", e => {
 function flash(el) {
   if (!el || el.disabled) return;
   if (el.matches(".strip button, .strip-add, .demo, .back, .set-name, .fold button, .set-rest button")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
-  if (el.matches("nav a")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
+  if (el.matches("nav a, .bare")) return el.animate({ filter: ["brightness(1.25)", "brightness(1)"] }, 300);
   const tile = el.matches(".plan-open") && el.closest(".plan-tile");
   for (const x of tile ? [tile, tile.querySelector(".more svg")] : [el]) x.animate({ boxShadow: ["inset 0 0 0 400px #ffffff24", "inset 0 0 0 400px #ffffff00"] }, 300);
 }
