@@ -249,7 +249,7 @@ function instructions(ex) {
 }
 
 /* ---------- Ansichten ---------- */
-let range = 30, chosenExercise = "", listQuery = "", listCat = "", listHash = "#/exercises", cameFrom = "", sessionBack = "#/stats";
+let range = 30, listQuery = "", listCat = "", listHash = "#/exercises", cameFrom = "", sessionBack = "#/stats";
 const TILE_ORDER = ["Rücken", "Brust", ...CATEGORIES.filter(c => c !== "Rücken" && c !== "Brust")];
 const route = () => { const [, view = "training", id = ""] = location.hash.split("/"); return { view: view || "training", id: safeDecode(id) }; };
 function safeDecode(s) { try { return decodeURIComponent(s); } catch { return ""; } }
@@ -521,16 +521,12 @@ function viewStats() {
   const days = range || Math.max(7, (Date.now() - all.at(-1).start) / 864e5);
   const tiles = [["Workouts", fmt(list.length)], ["Pro Woche", fmt(list.length / days * 7, 1)], ["Sätze", fmt(list.reduce((n, s) => n + setCount(s), 0))], ["Bewegtes Gewicht", fmt(list.reduce((n, s) => n + volume(s), 0), 0) + " kg"]];
   const bars = list.slice(0, 12).reverse().map(s => ({ t: s.start, v: volume(s), name: s.name }));
-  const used = [...new Set(all.flatMap(s => s.items.filter(i => validSets(i).length).map(i => i.ex)))];
-  if (!used.includes(chosenExercise)) chosenExercise = used[0] || "";
-  const names = Object.fromEntries(all.flatMap(s => s.items.map(i => [i.ex, exercise(i.ex, i.name).name])));
   return head("Statistik", dataLink)
     + `<div class="chips">${[[30, "30 Tage"], [90, "90 Tage"], [365, "1 Jahr"], [0, "Gesamt"]].map(([v, t]) => `<button class="chip" data-act="range" data-v="${v}" aria-pressed="${range === v}">${t}</button>`).join("")}</div>
     <div class="tiles">${tiles.map(([l, v]) => `<div class="card tile"><span class="muted">${l}</span><strong>${v}</strong></div>`).join("")}</div>
     ${bars.some(b => b.v) ? `<section class="card"><h3>Bewegtes Gewicht pro Workout (kg)</h3>${chart(bars, "kg", "bar")}</section>` : ""}
     <h2>Letzte Workouts</h2>${list.length ? sessionList(list.slice(0, 50)) : `<p class="muted">Keine Workouts in diesem Zeitraum.</p>`}
-    ${list.length > 50 ? `<p class="muted">Angezeigt werden die neuesten 50 von ${list.length}.</p>` : ""}
-    ${chosenExercise ? `<h2>Fortschritt pro Übung</h2><section class="card"><select class="field" data-progress aria-label="Übung auswählen">${used.sort((a, b) => names[a].localeCompare(names[b], "de")).map(id => `<option value="${esc(id)}" ${id === chosenExercise ? "selected" : ""}>${esc(names[id])}</option>`).join("")}</select><div class="actions">${progressChart(chosenExercise)}</div></section>` : ""}`;
+    ${list.length > 50 ? `<p class="muted">Angezeigt werden die neuesten 50 von ${list.length}.</p>` : ""}`;
 }
 
 function filterExercises(q, cat) {
@@ -988,7 +984,6 @@ document.addEventListener("change", e => {
   const el = e.target, d = el.dataset;
   if ("set" in d) el.value = inputNum(target().items[+d.i].sets[+d.set][d.f]);
   else if ("planSet" in d) el.value = inputNum(target().items[+d.i].sets[+d.planSet][d.f]);
-  else if ("progress" in d) { chosenExercise = el.value; render(); }
   else if ("import" in d && el.files[0]) importFile(el.files[0]);
 });
 document.addEventListener("submit", e => {
