@@ -58,6 +58,7 @@ Bearbeitungen von Zeichnungen aus [Workout Guide](https://github.com/bryllim/wor
 - `frontheben`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0033-F`, `0033-S`)
 - `frontheben-am-kabel`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0008-F`, `0008-S`)
 - `vorgebeugtes-seitheben`: Workout Guide, `bent-over-rear-delt-raise`
+- `reverse-butterfly`: Workout Guide, `machine-row`, Gerät und linker Arm neu gezeichnet
 - `face-pulls`: Workout Guide, `face-pull`
 - `aufrechtes-rudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0014-F`, `0014-S`)
 - `band-pull-aparts`: Workout Guide, `band-pull-apart`
