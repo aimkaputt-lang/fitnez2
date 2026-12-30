@@ -1,6 +1,6 @@
 "use strict";
 const CACHE = "fitnez2-v4";
-const IMAGES = "fitnez2-figuren";
+const IMAGES = "fitnez2-figuren2";
 const FILES = ["./", "styles.css", "exercises.js", "guide.js", "app.js", "manifest.webmanifest", "icons/icon-180.png", "icons/icon-192.png", "icons/icon-512.png"];
 
 self.addEventListener("install", e => {

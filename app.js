@@ -224,18 +224,18 @@ function planPicture(plan) {
 }
 
 /* ---------- Übungsbilder ---------- */
-const imageUrl = name => `images/figuren/${name}.webp`;
+const imageUrl = (name, size = "gross") => `images/figuren/${size}/${name}.webp`;
 const guideOf = ex => GUIDE[ex.id] || { img: [], main: ex.cat ? [ex.cat] : [], also: [], text: "", steps: [], tips: [] };
 const regions = ex => [...guideOf(ex).main, ...guideOf(ex).also].slice(0, 3).join(", ") || ex.gear;
 const thumb = ex => {
   const [first] = guideOf(ex).img;
-  return `<span class="thumb">${first ? `<img src="${imageUrl(first)}" alt="" width="400" height="400" loading="lazy" decoding="async">` : ex.cat ? picture(ex.cat) : ""}</span>`;
+  return `<span class="thumb">${first ? `<img src="${imageUrl(first, "klein")}" alt="" width="320" height="320" loading="lazy" decoding="async">` : ex.cat ? picture(ex.cat) : ""}</span>`;
 };
 function demo(ex) {
   const { img } = guideOf(ex);
   if (!img.length) return ex.cat ? `<div class="demo">${picture(ex.cat)}</div><p class="muted center">${ex.custom ? "Eigene Übung, daher ohne Bild der Ausführung" : "Für diese Übung gibt es noch kein Bild der Ausführung"}</p>` : "";
-  if (img.length === 1) return `<div class="demo"><img src="${imageUrl(img[0])}" alt="${esc(ex.name)}" width="400" height="400"></div>`;
-  return `<button class="demo moving" data-act="pause" aria-label="Bewegung anhalten oder fortsetzen">${img.map((n, i) => `<img src="${imageUrl(n)}" alt="${esc(ex.name)}, ${i ? "Endposition" : "Startposition"}" width="400" height="400">`).join("")}</button>`;
+  if (img.length === 1) return `<div class="demo"><img src="${imageUrl(img[0])}" alt="${esc(ex.name)}" width="1000" height="1000"></div>`;
+  return `<button class="demo moving" data-act="pause" aria-label="Bewegung anhalten oder fortsetzen">${img.map((n, i) => `<img src="${imageUrl(n)}" alt="${esc(ex.name)}, ${i ? "Endposition" : "Startposition"}" width="1000" height="1000">`).join("")}</button>`;
 }
 function instructions(ex) {
   const g = guideOf(ex);
@@ -1055,9 +1055,11 @@ function updateApp() {
 }
 // Lädt alle Übungsbilder nach und nach, damit sie auch ohne Internet da sind.
 async function saveImages() {
-  const cache = await caches.open("fitnez2-figuren");
+  const cache = await caches.open("fitnez2-figuren2");
   const saved = new Set((await cache.keys()).map(q => q.url));
-  const missing = [...new Set(Object.values(GUIDE).flatMap(g => g.img))].map(n => new URL(imageUrl(n), location.href).href).filter(u => !saved.has(u));
+  const names = [...new Set(Object.values(GUIDE).flatMap(g => g.img))];
+  // Von hinten abgearbeitet: erst die kleinen Bilder für die Listen, dann die großen.
+  const missing = ["gross", "klein"].flatMap(size => names.map(n => new URL(imageUrl(n, size), location.href).href)).filter(u => !saved.has(u));
   const worker = async () => { while (missing.length) await cache.add(missing.pop()); };
   await Promise.all([worker(), worker(), worker(), worker()]);
 }

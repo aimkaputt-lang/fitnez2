@@ -2,7 +2,7 @@
 
 Bearbeitungen von Zeichnungen aus [Workout Guide](https://github.com/bryllim/workout-guide), erstellt von [Bryl Lim](https://bryllim.com), und [Everkinetic](https://github.com/everkinetic/data). Beide stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), die Figuren hier ebenfalls.
 
-Änderungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Linien reduziert, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Übungen mit Bewegung haben `-1.webp` und `-2.webp`, die übrigen nur `-1.webp`.
+Änderungen: Haut, Hose und Geräte gefüllt, Schattierung ergänzt, Umrisse neu gezeichnet, fehlende Geräteteile ergänzt, trainierte Muskeln rot markiert, Größe und Ausschnitt angepasst, in WebP umgewandelt. Ebenfalls CC BY-SA 4.0. Übungen mit Bewegung haben `-1.webp` und `-2.webp`, die übrigen nur `-1.webp`. `figuren/gross/` ist für die Übungsseite, `figuren/klein/` für Listen.
 
 - `bankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0042-F`, `0042-S`)
 - `schraegbankdruecken`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0043-F`, `0043-S`)
