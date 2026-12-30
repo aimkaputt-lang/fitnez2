@@ -132,7 +132,6 @@ label.block .field { margin-top: 4px; font-size: 16px; font-weight: 400; }
 .chart { display: block; width: 100%; height: auto; margin-top: 8px; touch-action: pan-y; }
 .chart text { fill: var(--muted); stroke: none; font-size: 12px; }
 .chart .gridline { stroke: var(--line); stroke-width: 1; }
-.chart .bar { fill: var(--accent); stroke: none; }
 .chart .linepath { stroke: var(--accent); }
 .chart .dot { fill: var(--accent); stroke: var(--card); }
 .chart .hit { fill: transparent; stroke: none; }

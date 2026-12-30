@@ -89,7 +89,6 @@ function exercise(id, fallback) {
 const sorted = () => [...db.sessions].sort((a, b) => b.start - a.start);
 const hasData = (s, type) => s.r > 0 || (type === "cardio" && s.w > 0);
 const validSets = item => item.sets.filter(s => hasData(s, exercise(item.ex).type));
-const setCount = s => s.items.reduce((n, i) => n + validSets(i).length, 0);
 // Ohne Werte abgehakte Sätze gehören zum Workout, zählen aber in keiner Statistik.
 const keptSets = item => item.sets.filter(s => s.done || hasData(s, exercise(item.ex).type));
 const keptCount = s => s.items.reduce((n, i) => n + keptSets(i).length, 0);
@@ -131,7 +130,7 @@ function niceMax(v) {
   return [1, 2, 4, 5, 10].map(x => x * p).find(x => x >= v);
 }
 const chartWidth = () => Math.max(280, Math.min(main.clientWidth - 66, matchMedia("(min-width: 760px)").matches ? 900 : 720));
-function chart(points, unit, kind) {
+function chart(points, unit) {
   const W = chartWidth(), H = 200, L = 52, R = 14, T = 24, B = 26;
   const values = points.map(p => p.v), max = niceMax(Math.max(...values));
   const y = v => T + (H - T - B) * (1 - v / max);
@@ -140,26 +139,18 @@ function chart(points, unit, kind) {
   const last = points.length - 1;
   let out = [0, max / 2, max].map(v => `<path class="gridline" d="M${L} ${y(v)}H${W - R}"/><text x="${L - 8}" y="${y(v) + 4}" text-anchor="end">${fmt(v)}</text>`).join("");
   out += points.map((p, i) => (last - i) % every ? "" : `<text x="${x(i)}" y="${H - 6}" text-anchor="middle">${shortDay(p.t)}</text>`).join("");
-  if (kind === "bar") {
-    const bw = Math.min(28, step - 4 > 2 ? step - 4 : 2);
-    out += points.map((p, i) => {
-      const h = y(0) - y(p.v), r = Math.min(4, h, bw / 2), l = x(i) - bw / 2;
-      return h > 0 ? `<path class="bar" d="M${l} ${y(0)}v${-(h - r)}q0 ${-r} ${r} ${-r}h${bw - 2 * r}q${r} 0 ${r} ${r}v${h - r}z"/>` : "";
-    }).join("");
-  } else {
-    out += `<path class="linepath" d="${points.map((p, i) => `${i ? "L" : "M"}${x(i)} ${y(p.v)}`).join("")}"/>`;
-    out += points.map((p, i) => step < 12 && i !== last ? "" : `<circle class="dot" cx="${x(i)}" cy="${y(p.v)}" r="5"/>`).join("");
-  }
-  const below = kind === "line" && last > 0 && points[last - 1].v > points[last].v && y(points[last].v) + 22 < y(0);
+  out += `<path class="linepath" d="${points.map((p, i) => `${i ? "L" : "M"}${x(i)} ${y(p.v)}`).join("")}"/>`;
+  out += points.map((p, i) => step < 12 && i !== last ? "" : `<circle class="dot" cx="${x(i)}" cy="${y(p.v)}" r="5"/>`).join("");
+  const below = last > 0 && points[last - 1].v > points[last].v && y(points[last].v) + 22 < y(0);
   out += `<text class="val" x="${Math.min(x(last), W - 24)}" y="${y(points[last].v) + (below ? 20 : -10)}" text-anchor="middle">${fmt(points[last].v, 1)}</text>`;
-  out += points.map((p, i) => `<rect class="hit" x="${L + step * i}" y="0" width="${step}" height="${H - B}" data-tip="${esc(`${day(p.t)}${p.name ? ", " + p.name : ""}: ${fmt(p.v, 1)} ${unit}`)}"/>`).join("");
+  out += points.map((p, i) => `<rect class="hit" x="${L + step * i}" y="0" width="${step}" height="${H - B}" data-tip="${esc(`${day(p.t)}: ${fmt(p.v, 1)} ${unit}`)}"/>`).join("");
   return `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagramm in ${esc(unit)}, neuester Wert ${fmt(points[last].v, 1)}">${out}</svg>`;
 }
 function progressChart(id) {
   const hist = historyOf(id), m = metric(id, hist);
   const points = hist.map(h => ({ t: h.session.start, sets: m.low ? h.sets.filter(s => s.w != null) : h.sets })).filter(h => h.sets.length).slice(0, 30).reverse()
     .map(h => ({ t: h.t, v: Math[m.low ? "min" : "max"](...h.sets.map(s => s[m.key] || 0)) }));
-  return `<h3>${m.title} (${m.unit})</h3>${points.length ? chart(points, m.unit, "line") : `<p class="muted">Noch keine Einträge.</p>`}`;
+  return `<h3>${m.title} (${m.unit})</h3>${points.length ? chart(points, m.unit) : `<p class="muted">Noch keine Einträge.</p>`}`;
 }
 
 /* ---------- Körperbilder ---------- */
@@ -519,12 +510,10 @@ function viewStats() {
   const since = range ? Date.now() - range * 864e5 : 0;
   const list = all.filter(s => s.start >= since);
   const days = range || Math.max(7, (Date.now() - all.at(-1).start) / 864e5);
-  const tiles = [["Workouts", fmt(list.length)], ["Pro Woche", fmt(list.length / days * 7, 1)], ["Sätze", fmt(list.reduce((n, s) => n + setCount(s), 0))], ["Bewegtes Gewicht", fmt(list.reduce((n, s) => n + volume(s), 0), 0) + " kg"]];
-  const bars = list.slice(0, 12).reverse().map(s => ({ t: s.start, v: volume(s), name: s.name }));
+  const tiles = [["Workouts", fmt(list.length)], ["Pro Woche", fmt(list.length / days * 7, 1)]];
   return head("Statistik", dataLink)
     + `<div class="chips">${[[30, "30 Tage"], [90, "90 Tage"], [365, "1 Jahr"], [0, "Gesamt"]].map(([v, t]) => `<button class="chip" data-act="range" data-v="${v}" aria-pressed="${range === v}">${t}</button>`).join("")}</div>
     <div class="tiles">${tiles.map(([l, v]) => `<div class="card tile"><span class="muted">${l}</span><strong>${v}</strong></div>`).join("")}</div>
-    ${bars.some(b => b.v) ? `<section class="card"><h3>Bewegtes Gewicht pro Workout (kg)</h3>${chart(bars, "kg", "bar")}</section>` : ""}
     <h2>Letzte Workouts</h2>${list.length ? sessionList(list.slice(0, 50)) : `<p class="muted">Keine Workouts in diesem Zeitraum.</p>`}
     ${list.length > 50 ? `<p class="muted">Angezeigt werden die neuesten 50 von ${list.length}.</p>` : ""}`;
 }
