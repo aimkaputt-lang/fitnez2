@@ -1,5 +1,5 @@
 "use strict";
-// Format: Name | Gerät | Typ | Suchbegriffe | ID
+// Format: Name | Gerät | Typ | Suchbegriffe | ID | zusätzlich in Kategorie
 // Typ: kg (Gewicht), bw (Körpergewicht), time (Sekunden), cardio (km und Minuten)
 // Ohne ID entsteht sie aus dem Namen. Beim Umbenennen die alte ID hinten eintragen, sonst gehen gespeicherte Einträge verloren.
 const EXERCISE_SOURCE = {
@@ -41,10 +41,10 @@ Rudern am Kabelzug|Kabelzug|kg|seated cable row sitzend
 Einarmiges Kabelrudern|Kabelzug|kg|single arm cable row einarmiges rudern am kabel|einarmiges-rudern-am-kabel
 Langhantel-Rudern|Langhantel|kg|barbell row vorgebeugt langhantelrudern|langhantelrudern
 Pendlay Row|Langhantel|kg|rudern
-T-Bar-Rudern|Langhantel|kg|t-bar row
+T-Bar-Rudern frei|Langhantel|kg|t-bar row tbar ohne polster|t-bar-rudern
 Kurzhantel-Rudern|Kurzhantel|kg|dumbbell row einarmig kurzhantelrudern|kurzhantelrudern
 Rudern mit Brustauflage|Kurzhantel|kg|chest supported row
-Vorgebeugtes Rudern Maschine|Maschine|kg|rudermaschine mit scheiben plate loaded t-bar maschine brustpolster chest supported row|rudern-vorgebeugt-maschine
+T-Bar-Rudern mit Polster|Maschine|kg|vorgebeugtes rudern maschine rudermaschine mit scheiben plate loaded t-bar row tbar brustpolster chest supported row|rudern-vorgebeugt-maschine
 Rudermaschine sitzend|Maschine|kg|seated machine row rudern an der maschine rudermaschine kraft (kraftgerät) steckgewicht stift gewichtsblock|rudermaschine-kraftgeraet
 Kreuzheben|Langhantel|kg|deadlift
 Rack Pulls|Langhantel|kg|teilkreuzheben
@@ -68,9 +68,9 @@ Seitheben am Kabel|Kabelzug|kg|cable lateral raise
 Seitheben Maschine|Maschine|kg|lateral raise machine
 Frontheben|Kurzhantel|kg|front raise
 Frontheben am Kabel|Kabelzug|kg|cable front raise
-Vorgebeugtes Seitheben|Kurzhantel|kg|rear delt fly reverse hintere schulter
-Reverse Butterfly|Maschine|kg|rear delt hintere schulter
-Reverse Flys am Kabel|Kabelzug|kg|rear delt hintere schulter
+Vorgebeugtes Seitheben|Kurzhantel|kg|rear delt fly reverse flys kurzhantel hintere schulter|vorgebeugtes-seitheben|Rücken
+Reverse Flys Maschine|Maschine|kg|reverse butterfly rear delt hintere schulter|reverse-butterfly|Rücken
+Reverse Flys am Kabel|Kabelzug|kg|rear delt hintere schulter|reverse-flys-am-kabel|Rücken
 Face Pulls|Kabelzug|kg|hintere schulter
 Aufrechtes Rudern|Langhantel|kg|upright row
 Außenrotation am Kabel|Kabelzug|kg|external rotation rotatorenmanschette
@@ -219,6 +219,6 @@ Tiefe Hocke halten|Körpergewicht|time|deep squat mobilität`
 const normalize = s => String(s).toLowerCase().replace(/ä/g, "ae").replace(/ö/g, "oe").replace(/ü/g, "ue").replace(/ß/g, "ss");
 const CATEGORIES = Object.keys(EXERCISE_SOURCE);
 const BUILTIN_EXERCISES = CATEGORIES.flatMap(cat => EXERCISE_SOURCE[cat].trim().split("\n").map(line => {
-  const [name, gear, type, tags, id] = line.split("|");
-  return { id: id || normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name, cat, gear, type, tags };
+  const [name, gear, type, tags, id, also] = line.split("|");
+  return { id: id || normalize(name).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""), name, cat, also, gear, type, tags };
 }));

@@ -537,8 +537,8 @@ function filterExercises(q, cat) {
   const plain = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   const words = q.normalize("NFC").split(/\s+/).filter(Boolean);
   return allExercises().filter(e => {
-    if (cat && e.cat !== cat) return false;
-    const text = `${e.name} ${e.cat} ${e.gear} ${e.tags}`, a = normalize(text), b = plain(text);
+    if (cat && e.cat !== cat && e.also !== cat) return false;
+    const text = `${e.name} ${e.cat} ${e.also || ""} ${e.gear} ${e.tags}`, a = normalize(text), b = plain(text);
     return words.every(w => a.includes(normalize(w)) || b.includes(plain(w)));
   });
 }
@@ -547,8 +547,8 @@ const initial = name => name.trim().normalize("NFD")[0].toUpperCase();
 function exerciseList(q, cat, picked) {
   const found = filterExercises(q, cat);
   if (!found.length) return `<p>Keine Übung gefunden.</p><button class="btn" data-act="new-ex">Eigene Übung anlegen</button>`;
-  return CATEGORIES.map(c => {
-    const group = found.filter(e => e.cat === c);
+  return (cat ? [cat] : CATEGORIES).map(c => {
+    const group = cat ? found : found.filter(e => e.cat === c);
     let last = "";
     return group.length ? `<h2 class="cat${cat === c ? " sr" : ""}">${c} <span class="muted">${group.length}</span></h2><ul class="list ex-list">${group.map(e => {
       const text = `${thumb(e)}<span class="grow"><b>${esc(e.name)}</b><span class="muted">${esc(regions(e))}</span></span>`;
