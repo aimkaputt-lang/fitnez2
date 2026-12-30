@@ -36,6 +36,7 @@ Bearbeitungen von Zeichnungen aus [Workout Guide](https://github.com/bryllim/wor
 - `pendlay-row`: Workout Guide, `pendlay-row`
 - `t-bar-rudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0029-F`, `0029-S`)
 - `kurzhantelrudern`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0024-F`, `0024-S`)
+- `rudern-vorgebeugt-maschine`: Workout Guide, `chest-supported-row`, Gewichtsscheiben ergänzt
 - `rudermaschine-kraftgeraet`: Workout Guide, `machine-row`
 - `kreuzheben`: Everkinetic, https://github.com/everkinetic/data/tree/main/src/images-ai (`0099-F`, `0099-S`)
 - `rack-pulls`: Workout Guide, `rack-pull`

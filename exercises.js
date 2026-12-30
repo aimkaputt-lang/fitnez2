@@ -44,7 +44,8 @@ Pendlay Row|Langhantel|kg|rudern
 T-Bar-Rudern|Langhantel|kg|t-bar row
 Kurzhantel-Rudern|Kurzhantel|kg|dumbbell row einarmig kurzhantelrudern|kurzhantelrudern
 Rudern mit Brustauflage|Kurzhantel|kg|chest supported row
-Rudermaschine Kraft|Maschine|kg|machine row rudermaschine (kraftgerät)|rudermaschine-kraftgeraet
+Vorgebeugtes Rudern Maschine|Maschine|kg|rudermaschine mit scheiben plate loaded t-bar maschine brustpolster chest supported row|rudern-vorgebeugt-maschine
+Rudermaschine sitzend|Maschine|kg|seated machine row rudern an der maschine rudermaschine kraft (kraftgerät) steckgewicht stift gewichtsblock|rudermaschine-kraftgeraet
 Kreuzheben|Langhantel|kg|deadlift
 Rack Pulls|Langhantel|kg|teilkreuzheben
 Good Mornings|Langhantel|kg|rückenstrecker
