@@ -504,16 +504,27 @@ function viewSession(id) {
     ${carousel(doneItems(s), donePage, false)}`;
 }
 
+const daysAgo = n => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate() - n); };
+// Die letzten 30 Tage nach Wochentagen, Trainingstage sind blau.
+function calendar(list) {
+  const days = Array.from({ length: 30 }, (_, i) => daysAgo(29 - i)), trained = new Set(list.map(s => new Date(s.start).toDateString()));
+  const month = (d, o) => d.toLocaleDateString("de-DE", { month: "long", ...o }), first = days[0], today = days.at(-1);
+  const title = (first.getMonth() === today.getMonth() ? "" : `${month(first)} bis `) + month(today, { year: "numeric" });
+  return `<section class="card calendar"><h3>${title}</h3><div class="week" aria-hidden="true">${["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"].map(w => `<span>${w}</span>`).join("")}</div>
+    <ol class="week days">${days.map((d, i) => `<li${i ? "" : ` style="grid-column:${(d.getDay() + 6) % 7 + 1}"`}${trained.has(d.toDateString()) ? ` class="on"` : ""}><time datetime="${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}">${d.getDate()}</time>${trained.has(d.toDateString()) ? `<span class="sr"> trainiert</span>` : ""}</li>`).join("")}</ol></section>`;
+}
+
 function viewStats() {
   const all = sorted();
   if (!all.length) return head("Statistik", dataLink) + `<section class="card"><h3>Noch keine Workouts</h3></section>`;
-  const since = range ? Date.now() - range * 864e5 : 0;
+  const since = range ? daysAgo(range - 1).getTime() : 0;
   const list = all.filter(s => s.start >= since);
   const days = range || Math.max(7, (Date.now() - all.at(-1).start) / 864e5);
   const tiles = [["Workouts", fmt(list.length)], ["Pro Woche", fmt(list.length / days * 7, 1)]];
   return head("Statistik", dataLink)
     + `<div class="chips">${[[30, "30 Tage"], [90, "90 Tage"], [365, "1 Jahr"], [0, "Gesamt"]].map(([v, t]) => `<button class="chip" data-act="range" data-v="${v}" aria-pressed="${range === v}">${t}</button>`).join("")}</div>
     <div class="tiles">${tiles.map(([l, v]) => `<div class="card tile"><span class="muted">${l}</span><strong>${v}</strong></div>`).join("")}</div>
+    ${range === 30 ? calendar(list) : ""}
     <h2>Letzte Workouts</h2>${list.length ? sessionList(list.slice(0, 50)) : `<p class="muted">Keine Workouts in diesem Zeitraum.</p>`}
     ${list.length > 50 ? `<p class="muted">Angezeigt werden die neuesten 50 von ${list.length}.</p>` : ""}`;
 }

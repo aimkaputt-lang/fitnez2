@@ -264,7 +264,7 @@ dialog::backdrop { background: #0009; }
   .grid { grid-template-columns: 1fr 1fr; align-items: start; }
   .ex-list { grid-template-columns: 1fr 1fr; }
   .split { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: start; }
-  .tiles, .cats { grid-template-columns: repeat(4, 1fr); }
+  .cats { grid-template-columns: repeat(4, 1fr); }
   .cats { gap: 20px; }
   #dialog { height: min(820px, 92dvh); border-radius: 28px; }
   .dlg-head { padding-top: 16px; }
@@ -276,3 +276,8 @@ dialog::backdrop { background: #0009; }
   .moving img { width: 50%; height: auto; animation: none; }
   .moving img + img { position: static; animation: none; }
 }
+.calendar { margin-top: 12px; }
+.week { display: grid; grid-template-columns: repeat(7, 1fr); justify-items: center; gap: 6px 0; margin: 12px 0 0; padding: 0; list-style: none; color: var(--muted); font-size: 13px; }
+.days { margin-top: 6px; font-size: 16px; }
+.days li { display: grid; place-items: center; width: 100%; max-width: 38px; aspect-ratio: 1; border-radius: 50%; color: var(--ink); font-variant-numeric: tabular-nums; }
+.days .on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
